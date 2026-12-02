@@ -210,7 +210,7 @@ class FreeStorageDocumentsProvider : DocumentsProvider() {
         return result
     }
 
-    override fun findSearchDocuments(
+    override fun querySearchDocuments(
         rootId: String,
         query: String,
         projection: Array<out String>?

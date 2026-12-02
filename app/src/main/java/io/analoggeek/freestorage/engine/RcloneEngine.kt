@@ -20,6 +20,8 @@ import java.io.File
 import java.io.InputStreamReader
 import java.time.Instant
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 data class CommandResult(
     val exitCode: Int,
@@ -347,9 +349,9 @@ class RcloneEngine(
             args.add(clientSecret.trim())
         }
 
-        @Volatile var cancelled = false
-        @Volatile var tokenDelivered = false
-        var procRef: Process? = null
+        val cancelled = AtomicBoolean(false)
+        val tokenDelivered = AtomicBoolean(false)
+        val procRef = AtomicReference<Process?>(null)
 
         val worker = Thread {
             try {
@@ -359,7 +361,7 @@ class RcloneEngine(
                     environment().putAll(baseEnv())
                 }
                 val proc = pb.start()
-                procRef = proc
+                procRef.set(proc)
 
                 runCatching {
                     proc.outputStream.write("n\n".toByteArray(Charsets.UTF_8))
@@ -373,7 +375,7 @@ class RcloneEngine(
 
                 BufferedReader(InputStreamReader(proc.inputStream, Charsets.UTF_8)).use { reader ->
                     val buf = CharArray(512)
-                    while (!cancelled) {
+                    while (!cancelled.get()) {
                         val read = reader.read(buf)
                         if (read < 0) break
                         val chunk = String(buf, 0, read)
@@ -389,15 +391,14 @@ class RcloneEngine(
                             }
                         }
 
-                        if (!tokenDelivered) {
+                        if (!tokenDelivered.get()) {
                             val tm = tokenBlockRegex.findAll(full).lastOrNull()
                             if (tm != null) {
                                 val candidate = tm.groupValues[1].trim()
                                 val valid = runCatching {
                                     JSONObject(candidate).has("access_token") || JSONObject(candidate).length() > 0
                                 }.getOrDefault(false)
-                                if (valid) {
-                                    tokenDelivered = true
+                                if (valid && tokenDelivered.compareAndSet(false, true)) {
                                     store.log("oauth", "OAuth token captured for $rcloneType")
                                     onTokenJson(candidate)
                                     break
@@ -407,15 +408,15 @@ class RcloneEngine(
                     }
                 }
                 proc.waitFor(5, TimeUnit.SECONDS)
-                if (!tokenDelivered && !cancelled) {
+                if (!tokenDelivered.get() && !cancelled.get()) {
                     onError(classifyError(accumulated.toString()).ifBlank { "Browser sign-in was cancelled or timed out." })
                 }
             } catch (e: Exception) {
-                if (!cancelled && !tokenDelivered) {
+                if (!cancelled.get() && !tokenDelivered.get()) {
                     onError(e.message ?: "OAuth sign-in failed.")
                 }
             } finally {
-                runCatching { procRef?.destroyForcibly() }
+                runCatching { procRef.get()?.destroyForcibly() }
             }
         }.apply {
             name = "FreeStorage-OAuth-$rcloneType"
@@ -425,8 +426,8 @@ class RcloneEngine(
 
         return object : OAuthSessionHandle {
             override fun cancel() {
-                cancelled = true
-                runCatching { procRef?.destroyForcibly() }
+                cancelled.set(true)
+                runCatching { procRef.get()?.destroyForcibly() }
                 worker.interrupt()
             }
         }
