@@ -1,16 +1,12 @@
-import groovy.json.JsonSlurper
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val versionFile = rootProject.file("version.json")
-@Suppress("UNCHECKED_CAST")
-val versionMeta = JsonSlurper().parse(versionFile) as Map<String, Any>
-val appVersionName = versionMeta["version"]?.toString() ?: "1.0.0"
-val appVersionCode = (versionMeta["versionCode"] as? Number)?.toInt() ?: 100
+val versionRaw = rootProject.file("version.json").readText(Charsets.UTF_8)
+val appVersionName = Regex(""""version"\s*:\s*"([^"]+)"""").find(versionRaw)?.groupValues?.get(1) ?: "1.0.0"
+val appVersionCode = Regex(""""versionCode"\s*:\s*(\d+)""").find(versionRaw)?.groupValues?.get(1)?.toIntOrNull() ?: 100
 
 android {
     namespace = "io.analoggeek.freestorage"

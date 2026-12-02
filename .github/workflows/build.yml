@@ -29,7 +29,7 @@ jobs:
         run: node scripts/test-site.mjs
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "17"
@@ -67,10 +67,28 @@ jobs:
           done
 
       - name: Run JVM unit tests
-        run: gradle testReleaseUnitTest --stacktrace
+        run: |
+          set +e
+          gradle testReleaseUnitTest --stacktrace 2>&1 | tee /tmp/gradle-test.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            summary=$(grep -E "(^e: |FAILURE:|^\* What went wrong:|^  > |Exception|Error)" /tmp/gradle-test.log | tail -n 35 | tr '\n' '|' | cut -c1-3500)
+            echo "::error title=GradleUnitTestFailure::${summary}"
+            tail -n 40 /tmp/gradle-test.log | tr '\n' '|' | cut -c1-3500 | xargs -0 -I{} echo "::error title=GradleTail::{}"
+            exit "$rc"
+          fi
 
       - name: Assemble signed Release APKs
-        run: gradle assembleRelease --stacktrace
+        run: |
+          set +e
+          gradle assembleRelease --stacktrace 2>&1 | tee /tmp/gradle-assemble.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            summary=$(grep -E "(^e: |FAILURE:|^\* What went wrong:|^  > |Exception|Error)" /tmp/gradle-assemble.log | tail -n 35 | tr '\n' '|' | cut -c1-3500)
+            echo "::error title=GradleAssembleFailure::${summary}"
+            tail -n 40 /tmp/gradle-assemble.log | tr '\n' '|' | cut -c1-3500 | xargs -0 -I{} echo "::error title=GradleAssembleTail::{}"
+            exit "$rc"
+          fi
 
       - name: Package, checksum & verify APKs
         run: |
