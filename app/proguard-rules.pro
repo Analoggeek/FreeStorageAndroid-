@@ -1,0 +1,3 @@
+-keep class io.analoggeek.freestorage.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**

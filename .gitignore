@@ -1,0 +1,25 @@
+# Gradle & Android build outputs
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Downloaded build scratch & native binaries fetched in CI
+.build/
+dist/
+vendor/
+app/src/main/jniLibs/
+
+# Node tooling
+node_modules/
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db

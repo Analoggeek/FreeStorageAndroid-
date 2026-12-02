@@ -1,0 +1,11 @@
+{
+  "name": "freestorage-android-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FreeStorage for Android — 3D Marketing Site & Project Scripts",
+  "scripts": {
+    "site": "node scripts/serve-site.mjs",
+    "test:site": "node scripts/test-site.mjs"
+  }
+}
