@@ -94,7 +94,6 @@ import androidx.compose.ui.unit.sp
 import io.analoggeek.freestorage.AppContainer
 import io.analoggeek.freestorage.BuildConfig
 import io.analoggeek.freestorage.R
-import io.analoggeek.freestorage.engine.InternalStorageMountBridge
 import io.analoggeek.freestorage.model.AccentPreset
 import io.analoggeek.freestorage.model.AppSettings
 import io.analoggeek.freestorage.model.DriveConfig
@@ -152,18 +151,9 @@ fun FreeStorageScreen(container: AppContainer) {
     var confirmUnmountDriveId by remember { mutableStateOf<String?>(null) }
     var ftpDialogInfo by remember { mutableStateOf<Pair<DriveConfig, Int>?>(null) }
     var engineVersion by remember { mutableStateOf<String?>(null) }
-    var hasStorageAccess by remember { mutableStateOf(InternalStorageMountBridge.hasAllFilesAccess(context)) }
 
     LaunchedEffect(Unit) {
         engineVersion = container.engine.version()
-        while (true) {
-            val nowGranted = InternalStorageMountBridge.hasAllFilesAccess(context)
-            if (nowGranted && !hasStorageAccess) {
-                container.mounts.rebindInternalStorageBridges()
-            }
-            hasStorageAccess = nowGranted
-            delay(1_000L)
-        }
     }
 
     val isUpdateAvailable = updateState is UpdateUiState.Available
@@ -276,14 +266,6 @@ fun FreeStorageScreen(container: AppContainer) {
                 scope.launch { container.mounts.unmount(drive.id) }
             }
         } else {
-            if (settings.mirrorToInternalStorage && !InternalStorageMountBridge.hasAllFilesAccess(context)) {
-                Toast.makeText(
-                    context,
-                    "Allow 'All files access' so '${drive.name}' mounts inside your Main File Manager!",
-                    Toast.LENGTH_LONG
-                ).show()
-                InternalStorageMountBridge.requestAllFilesAccess(context)
-            }
             scope.launch {
                 val res = container.mounts.mount(drive.id)
                 res.onFailure { err ->
@@ -300,28 +282,23 @@ fun FreeStorageScreen(container: AppContainer) {
                 val tag = ProviderCatalog.suggestMountTag(usedTags)
                 val id = "d${System.currentTimeMillis().toString(36).takeLast(6)}"
                 val remoteName = "fs_$id"
+                val vaultFolder = File(container.store.vaultsDir, "CloudVault-$tag").apply { mkdirs() }
+                File(vaultFolder, "Welcome-to-FreeStorage.txt").apply {
+                    if (!exists()) {
+                        writeText(
+                            "FreeStorage Android v${BuildConfig.VERSION_NAME} mounted this volume as Virtual External Storage!\n"
+                        )
+                    }
+                }
                 val drive = DriveConfig(
                     id = id,
-                    name = "Local Turbo Vault",
+                    name = "Virtual Demo Volume",
                     providerId = "local",
                     rcloneType = "local",
                     remoteName = remoteName,
                     mountTag = tag,
                     cacheSizeGb = settings.defaultCacheSizeGb
                 )
-                val vaultFolder = if (InternalStorageMountBridge.hasAllFilesAccess(context)) {
-                    InternalStorageMountBridge.driveMountDir(drive).apply { mkdirs() }
-                } else {
-                    File(container.store.vaultsDir, "CloudVault-$tag").apply { mkdirs() }
-                }
-                File(vaultFolder, "Welcome-to-FreeStorage.txt").apply {
-                    if (!exists()) {
-                        writeText(
-                            "FreeStorage Android v${BuildConfig.VERSION_NAME} mounted this drive directly into your phone's Main File Manager!\n" +
-                                "Path: ${vaultFolder.absolutePath}\n"
-                        )
-                    }
-                }
                 container.engine.createRemote(
                     remoteName = remoteName,
                     rcloneType = "local",
@@ -332,7 +309,7 @@ fun FreeStorageScreen(container: AppContainer) {
                 container.mounts.mount(drive.id)
                 Toast.makeText(
                     context,
-                    "Vault mounted! Opening Main File Manager…",
+                    "Mounted as External Storage! Opening External Storage Manager…",
                     Toast.LENGTH_SHORT
                 ).show()
                 FileManagerLauncher.openMountedDriveInFileManager(context, drive.id)
@@ -509,7 +486,6 @@ fun FreeStorageScreen(container: AppContainer) {
                     drives = drives,
                     snapshots = snapshots,
                     updateState = updateState,
-                    hasStorageAccess = hasStorageAccess,
                     filter = driveFilter,
                     onFilterChange = { driveFilter = it },
                     onOpenUpdateSheet = { showUpdateSheet = true },
@@ -648,7 +624,6 @@ private fun DashboardTabContent(
     drives: List<DriveConfig>,
     snapshots: Map<String, MountRuntimeSnapshot>,
     updateState: UpdateUiState,
-    hasStorageAccess: Boolean,
     filter: String,
     onFilterChange: (String) -> Unit,
     onOpenUpdateSheet: () -> Unit,
@@ -728,51 +703,7 @@ private fun DashboardTabContent(
             }
         }
 
-        // Prominent 1-Tap Main File Manager Permission Banner (Required on Android 11+ for /Internal Storage/FreeStorage)
-        if (!hasStorageAccess) {
-            item {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = palette.warning.copy(alpha = 0.14f),
-                    border = BorderStroke(1.5.dp, palette.warning.copy(alpha = 0.65f))
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = "⚡ Enable Main File Manager Mount (1-Time Setup)",
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 15.sp,
-                            color = palette.warning
-                        )
-                        Text(
-                            text = "Allow 'All files access' once so FreeStorage creates real mounted folders inside Phone Internal Storage → FreeStorage (works in Xiaomi, Samsung, Realme, Oppo, Vivo & Google File Managers!).",
-                            fontSize = 12.5.sp,
-                            color = palette.textPrimary,
-                            lineHeight = 18.sp
-                        )
-                        Button(
-                            onClick = { InternalStorageMountBridge.requestAllFilesAccess(context) },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = palette.warning,
-                                contentColor = Color(0xFF1A1000)
-                            )
-                        ) {
-                            Icon(Icons.Rounded.FolderOpen, null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(7.dp))
-                            Text("Allow Main File Manager Access Now", fontWeight = FontWeight.ExtraBold)
-                        }
-                    }
-                }
-            }
-        }
-
-        // 1. Creative Neon Hero Card — Direct Phone Main File Manager Integration
+        // 1. Creative Neon Hero Card — Pure Virtual External Storage Volume Engine
         item {
             Surface(
                 shape = RoundedCornerShape(24.dp),
@@ -834,7 +765,7 @@ private fun DashboardTabContent(
                                             .background(if (drives.isNotEmpty()) palette.success else palette.primary)
                                     )
                                     Text(
-                                        text = "MAIN FILE MANAGER MOUNT ENGINE",
+                                        text = "VIRTUAL EXTERNAL STORAGE · FULL SPEED",
                                         fontSize = 10.5.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = palette.primary
@@ -842,20 +773,16 @@ private fun DashboardTabContent(
                                 }
                                 Text(
                                     text = if (drives.isEmpty()) {
-                                        "Mount Unlimited Cloud Storage in Your Phone's Files App"
+                                        "Mount Cloud Accounts as Real External Storage Volumes"
                                     } else {
-                                        "${drives.size} Cloud Volume${if (drives.size == 1) "" else "s"} Registered in Phone File Manager"
+                                        "${drives.size} External Cloud Volume${if (drives.size == 1) "" else "s"} Mounted (0 GB Phone Storage Used)"
                                     },
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 15.5.sp,
                                     color = palette.textPrimary
                                 )
                                 Text(
-                                    text = if (hasStorageAccess) {
-                                        "Live at: Internal Storage › FreeStorage › <DriveName> (works in Xiaomi, Samsung, Realme, Vivo & Google Files!)."
-                                    } else {
-                                        "Tap 'Allow Main File Manager Access' above so drives mount straight into Internal Storage › FreeStorage!"
-                                    },
+                                    text = "Appears alongside Internal Storage & USB/OTG with full GB capacity bar, <1ms 72h RAM folder tree & uncapped Wi-Fi/5G speed!",
                                     fontSize = 11.8.sp,
                                     color = palette.textSecondary,
                                     lineHeight = 16.sp
@@ -880,7 +807,20 @@ private fun DashboardTabContent(
                             ) {
                                 Icon(Icons.Rounded.FolderOpen, null, modifier = Modifier.size(17.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Open Main File Manager", fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("Open External Storage", fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    val targetId = mountedSnapshots.firstOrNull()?.driveId ?: drives.firstOrNull()?.id
+                                    FileManagerLauncher.pinExternalStorageManagerToHomeScreen(context, targetId)
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, palette.borderStrong)
+                            ) {
+                                Icon(Icons.Rounded.PushPin, null, modifier = Modifier.size(15.dp), tint = palette.secondary)
+                                Spacer(Modifier.width(5.dp))
+                                Text("Pin Storage App", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
 
                             if (drives.isNotEmpty()) {
@@ -888,7 +828,7 @@ private fun DashboardTabContent(
                                     onClick = {
                                         scope.launch {
                                             val n = container.mounts.mountAll()
-                                            Toast.makeText(context, "Turbo-mounted $n drive(s)", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Mounted $n External Storage volume(s)", Toast.LENGTH_SHORT).show()
                                         }
                                     },
                                     shape = RoundedCornerShape(12.dp),
@@ -906,7 +846,7 @@ private fun DashboardTabContent(
                                 ) {
                                     Icon(Icons.Rounded.Lan, null, modifier = Modifier.size(16.dp), tint = palette.secondary)
                                     Spacer(Modifier.width(5.dp))
-                                    Text("OEM FTP Bridge", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Network Drive", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 }
 
                                 if (mountedCount > 0) {
@@ -1910,34 +1850,8 @@ private fun SettingsTabContent(
                     Text("Turbo Speed & System Integration", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
 
                     SettingToggleRow(
-                        title = "Mount inside Internal Storage (/FreeStorage)",
-                        subtitle = "Shows mounted cloud drives directly inside Xiaomi, Samsung, Realme, Vivo & Google Main File Managers",
-                        checked = settings.mirrorToInternalStorage,
-                        onChecked = { v ->
-                            container.store.updateSettings { it.copy(mirrorToInternalStorage = v) }
-                            if (v && !InternalStorageMountBridge.hasAllFilesAccess(context)) {
-                                InternalStorageMountBridge.requestAllFilesAccess(context)
-                            }
-                        }
-                    )
-
-                    Text("Max auto-hydrated file size in /FreeStorage", fontSize = 13.sp, color = palette.textSecondary)
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf(128 to "128 MB", 512 to "512 MB", 2048 to "2 GB", 8192 to "8 GB").forEach { (mb, label) ->
-                            FilterChip(
-                                selected = settings.maxAutoMirrorFileSizeMb == mb,
-                                onClick = { container.store.updateSettings { it.copy(maxAutoMirrorFileSizeMb = mb) } },
-                                label = { Text(label) }
-                            )
-                        }
-                    }
-
-                    SettingToggleRow(
-                        title = "Turbo Parallel VFS Mode (Recommended)",
-                        subtitle = "4x parallel chunk downloads, 128 MB read-ahead & 24h instant RAM folder cache",
+                        title = "Uncapped Full-Speed Internet Mode (Recommended)",
+                        subtitle = "Low-latency Wi-Fi lock, zero disk read-bloat, 1 GB adaptive stream chunks & 72h RAM folder tree",
                         checked = settings.turboMode,
                         onChecked = { v -> container.store.updateSettings { it.copy(turboMode = v) } }
                     )

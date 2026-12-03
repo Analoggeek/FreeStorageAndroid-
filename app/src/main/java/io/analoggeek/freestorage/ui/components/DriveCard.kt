@@ -96,11 +96,11 @@ fun DriveCard(
     }
 
     val statusLabel = when (runtime.state) {
-        MountState.MOUNTED -> "Mounted in File Manager · ${Formatters.durationSince(runtime.mountedSince)}"
-        MountState.STARTING -> "Turbo-mounting (<1s)…"
+        MountState.MOUNTED -> "External Volume (${drive.mountTag}:) · Full-Speed · ${Formatters.durationSince(runtime.mountedSince)}"
+        MountState.STARTING -> "Mounting External Storage (<1s)…"
         MountState.STOPPING -> "Syncing & unmounting…"
         MountState.ERROR -> "Mount error"
-        MountState.IDLE -> "Ready · Auto-mounts on tap"
+        MountState.IDLE -> "External Volume (${drive.mountTag}:) · Auto-mounts on tap"
     }
 
     Surface(
@@ -331,26 +331,6 @@ fun DriveCard(
                     }
                 }
 
-                if (isMounted && !runtime.localMountPath.isNullOrBlank()) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = palette.primary.copy(alpha = 0.12f),
-                        border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.35f))
-                    ) {
-                        Text(
-                            text = "📁 Internal Storage › FreeStorage › ${drive.name} (${drive.mountTag})",
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = palette.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-
                 if (!runtime.error.isNullOrBlank()) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -368,8 +348,8 @@ fun DriveCard(
                     }
                 }
 
-                // Quota bar
-                val quota = runtime.quota
+                // Quota bar (shows persisted quota even on cold start, just like USB/SD External Storage!)
+                val quota = runtime.quota ?: drive.quota
                 if (quota != null && (quota.totalBytes != null || quota.usedBytes != null)) {
                     val total = quota.totalBytes ?: 0L
                     val used = quota.usedBytes ?: 0L
@@ -444,7 +424,7 @@ fun DriveCard(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "Open Main File Manager",
+                                text = "Open External Storage",
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 12.8.sp
                             )
@@ -509,7 +489,7 @@ fun DriveCard(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "Mount in File Manager",
+                                text = "Mount as External Storage",
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 13.sp
                             )

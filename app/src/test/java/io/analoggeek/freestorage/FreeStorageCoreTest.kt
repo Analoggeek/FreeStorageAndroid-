@@ -1,6 +1,5 @@
 package io.analoggeek.freestorage
 
-import io.analoggeek.freestorage.engine.InternalStorageMountBridge
 import io.analoggeek.freestorage.model.AccentPreset
 import io.analoggeek.freestorage.model.AccountIdentity
 import io.analoggeek.freestorage.model.AppSettings
@@ -9,11 +8,13 @@ import io.analoggeek.freestorage.model.DriveConfig
 import io.analoggeek.freestorage.model.Formatters
 import io.analoggeek.freestorage.model.MountRuntimeSnapshot
 import io.analoggeek.freestorage.model.ProviderCatalog
+import io.analoggeek.freestorage.model.QuotaInfo
 import io.analoggeek.freestorage.model.SafDocId
 import io.analoggeek.freestorage.model.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -51,10 +52,10 @@ class FreeStorageCoreTest {
 
     @Test
     fun semanticVersionComparisonHandlesReleaseTags() {
-        assertTrue(Formatters.compareVersions("1.0.0", "1.1.0") > 0)
-        assertTrue(Formatters.compareVersions("v1.0.0", "v1.2.0") > 0)
-        assertEquals(0, Formatters.compareVersions("1.1.0", "1.1.0"))
-        assertTrue(Formatters.compareVersions("1.2.0", "1.1.9") < 0)
+        assertTrue(Formatters.compareVersions("1.2.0", "1.3.0") > 0)
+        assertTrue(Formatters.compareVersions("v1.0.0", "v1.3.0") > 0)
+        assertEquals(0, Formatters.compareVersions("1.3.0", "1.3.0"))
+        assertTrue(Formatters.compareVersions("1.3.0", "1.2.9") < 0)
     }
 
     @Test
@@ -67,13 +68,17 @@ class FreeStorageCoreTest {
     }
 
     @Test
-    fun driveAndSettingsSerializeCleanlyWithTurboAndMatrixDefaults() {
+    fun drivePersistsExternalVolumeQuotaAndZeroLocalFolderDefaults() {
         val defaults = AppSettings()
         assertEquals(AccentPreset.MATRIX, defaults.accent)
         assertTrue(defaults.turboMode)
-        assertTrue(defaults.mirrorToInternalStorage)
-        assertEquals(512, defaults.maxAutoMirrorFileSizeMb)
+        assertFalse(defaults.mirrorToInternalStorage)
 
+        val quota = QuotaInfo(
+            totalBytes = 1_099_511_627_776L, // 1 TB
+            usedBytes = 274_877_906_944L,    // 256 GB
+            freeBytes = 824_633_720_832L     // 768 GB
+        )
         val drive = DriveConfig(
             id = "d_abc",
             name = "Work Drive",
@@ -83,21 +88,25 @@ class FreeStorageCoreTest {
             mountTag = "G",
             cacheSizeGb = 16,
             readOnly = true,
-            user = AccountIdentity(email = "alex@example.com", name = "Alex")
+            user = AccountIdentity(email = "alex@example.com", name = "Alex"),
+            quota = quota
         )
-        assertEquals("Work Drive (G)", InternalStorageMountBridge.driveFolderName(drive))
         val restored = DriveConfig.fromJson(drive.toJson())
         assertEquals(drive.id, restored.id)
         assertEquals("alex@example.com", restored.user?.email)
         assertTrue(restored.readOnly)
+        assertNotNull(restored.quota)
+        assertEquals(1_099_511_627_776L, restored.quota?.totalBytes)
+        assertEquals(824_633_720_832L, restored.quota?.freeBytes)
 
         val snap = MountRuntimeSnapshot(
             driveId = drive.id,
             ftpPort = 21210,
-            localMountPath = "/storage/emulated/0/FreeStorage/Work Drive (G)"
+            bridgeMode = "external-volume"
         )
         assertEquals(21210, snap.ftpPort)
-        assertEquals("/storage/emulated/0/FreeStorage/Work Drive (G)", snap.localMountPath)
+        assertNull(snap.localMountPath)
+        assertEquals("external-volume", snap.bridgeMode)
 
         val settings = AppSettings(
             theme = ThemeMode.LIGHT,
@@ -111,5 +120,6 @@ class FreeStorageCoreTest {
         assertEquals(AccentPreset.MATRIX, restoredSettings.accent)
         assertTrue(restoredSettings.turboMode)
         assertFalse(restoredSettings.lowBandwidthMode)
+        assertFalse(restoredSettings.mirrorToInternalStorage)
     }
 }

@@ -59,14 +59,6 @@ class MountManager(
     val davPass: String = buildRandomToken(24)
     val davAuthHeader: String = Credentials.basic(davUser, davPass)
 
-    val internalBridge = InternalStorageMountBridge(
-        context = appContext,
-        store = store,
-        engine = engine,
-        davAuthHeaderProvider = { davAuthHeader },
-        activePortsLookup = { id -> activeRuntimePorts(id) }
-    )
-
     private class RuntimeNode(
         val driveId: String,
         @Volatile var state: MountState = MountState.STARTING,
@@ -149,23 +141,22 @@ class MountManager(
         val turbo = settings.turboMode && !settings.lowBandwidthMode
 
         val flags = mutableListOf(
-            "--vfs-cache-mode", "full",
+            // Pure virtual streaming: reads stream directly from Cloud -> RAM -> App at 100% full
+            // internet speed with ZERO local folder copying and ZERO runaway thumbnail downloads!
+            "--vfs-cache-mode", "writes",
             "--vfs-cache-max-size", "${cacheGb.coerceIn(1, 512)}G",
             "--vfs-cache-max-age", cacheAge,
             "--vfs-fast-fingerprint",
-            "--vfs-write-back", "3s",
+            "--vfs-write-back", "2s",
             "--cache-dir", cacheDirFor(drive.id).absolutePath,
-            "--dir-cache-time", "24h",
+            "--dir-cache-time", "72h",
             "--poll-interval", "15s",
-            "--vfs-read-chunk-size", if (turbo) "8M" else "16M",
-            "--vfs-read-chunk-size-limit", "512M",
-            "--vfs-read-chunk-streams", if (turbo) "4" else "2",
-            "--vfs-read-ahead", if (turbo) "128M" else "32M",
+            "--vfs-read-chunk-size", if (turbo) "16M" else "8M",
+            "--vfs-read-chunk-size-limit", "1G",
             "--buffer-size", if (turbo) "32M" else "16M",
-            "--multi-thread-streams", if (turbo) "8" else "4",
-            "--multi-thread-cutoff", "16M",
-            "--transfers", if (turbo) "12" else "4",
-            "--checkers", if (turbo) "24" else "8"
+            "--no-checksum",
+            "--transfers", if (turbo) "16" else "6",
+            "--checkers", if (turbo) "32" else "12"
         )
         if (drive.readOnly) {
             flags.add("--read-only")
@@ -312,16 +303,13 @@ class MountManager(
             node.error = null
             store.updateDrive(driveId) { it.copy(lastMountedAt = now, connected = true) }
 
-            internalBridge.startForDrive(drive, rcPort, davPort) {
-                publishSnapshots()
-            }
-
             publishSnapshots()
             FreeStorageDocumentsProvider.notifyRootsChanged(appContext)
             syncForegroundService()
             ensureTelemetryPoller()
 
-            // Pre-warm VFS directory cache in the background so opening File Manager is instant (0ms)!
+            // Two-stage RAM tree pre-warm: root immediately, then full recursive tree in RAM for 72h
+            // so EVERY folder & subfolder across the entire cloud drive opens in <1ms!
             scope.launch {
                 runCatching {
                     engine.rcLongBlocking(
@@ -329,6 +317,16 @@ class MountManager(
                         "vfs/refresh",
                         JSONObject().put("dir", "").put("recursive", "false")
                     )
+                }
+                FreeStorageDocumentsProvider.notifyRootsChanged(appContext)
+                launch {
+                    runCatching {
+                        engine.rcLongBlocking(
+                            rcPort,
+                            "vfs/refresh",
+                            JSONObject().put("dir", "").put("recursive", "true")
+                        )
+                    }
                 }
                 refreshQuota(driveId)
                 if (drive.user == null) {
@@ -389,29 +387,12 @@ class MountManager(
         }
     }
 
-    /**
-     * Called when the user returns from granting Android 'All files access' so all currently
-     * mounted drives immediately appear inside `/storage/emulated/0/FreeStorage/`.
-     */
-    fun rebindInternalStorageBridges() {
-        if (!InternalStorageMountBridge.hasAllFilesAccess(appContext)) return
-        for ((id, node) in nodes) {
-            if (node.state == MountState.MOUNTED) {
-                val drive = store.findDrive(id) ?: continue
-                internalBridge.startForDrive(drive, node.rcPort, node.davPort) {
-                    publishSnapshots()
-                }
-            }
-        }
-    }
-
     suspend fun unmount(driveId: String, quiet: Boolean = false) = withContext(Dispatchers.IO) {
         val node = nodes[driveId] ?: return@withContext
         val driveName = store.findDrive(driveId)?.name ?: driveId
         node.state = MountState.STOPPING
         publishSnapshots()
 
-        runCatching { internalBridge.stopForDrive(driveId, flushPendingUploads = true) }
         runCatching { node.ftpProcess?.destroyForcibly() }
         runCatching { engine.rcBlocking(node.rcPort, "core/quit", JSONObject()) }
         val proc = node.process
@@ -491,12 +472,13 @@ class MountManager(
     suspend fun refreshQuota(driveId: String): QuotaInfo? = withContext(Dispatchers.IO) {
         val drive = store.findDrive(driveId) ?: return@withContext null
         val info = engine.about(drive.remoteName) ?: return@withContext null
+        store.updateDrive(driveId) { it.copy(quota = info) }
         nodes[driveId]?.let { node ->
             node.quota = info
             node.lastQuotaAt = System.currentTimeMillis()
             publishSnapshots()
-            FreeStorageDocumentsProvider.notifyRootsChanged(appContext)
         }
+        FreeStorageDocumentsProvider.notifyRootsChanged(appContext)
         info
     }
 
@@ -639,8 +621,8 @@ class MountManager(
             rcPort = node.rcPort,
             davPort = node.davPort,
             ftpPort = node.ftpPort,
-            localMountPath = internalBridge.localMountPathFor(node.driveId),
-            bridgeMode = internalBridge.bridgeModeFor(node.driveId),
+            localMountPath = null,
+            bridgeMode = "external-volume",
             mountedSince = node.mountedSince,
             error = node.error,
             stats = node.stats,

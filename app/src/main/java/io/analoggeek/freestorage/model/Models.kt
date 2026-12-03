@@ -110,7 +110,8 @@ data class DriveConfig(
     val createdAt: Long = System.currentTimeMillis(),
     val lastMountedAt: Long? = null,
     val connected: Boolean = true,
-    val user: AccountIdentity? = null
+    val user: AccountIdentity? = null,
+    val quota: QuotaInfo? = null
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -128,6 +129,7 @@ data class DriveConfig(
         put("lastMountedAt", lastMountedAt ?: JSONObject.NULL)
         put("connected", connected)
         if (user != null) put("user", user.toJson())
+        if (quota != null) put("quota", quota.toJson())
     }
 
     companion object {
@@ -146,7 +148,8 @@ data class DriveConfig(
             createdAt = obj.optLong("createdAt", System.currentTimeMillis()),
             lastMountedAt = if (obj.isNull("lastMountedAt")) null else obj.optLong("lastMountedAt"),
             connected = obj.optBoolean("connected", true),
-            user = AccountIdentity.fromJson(obj.optJSONObject("user"))
+            user = AccountIdentity.fromJson(obj.optJSONObject("user")),
+            quota = QuotaInfo.fromJson(obj.optJSONObject("quota"))
         )
     }
 }
@@ -180,7 +183,24 @@ data class QuotaInfo(
     val totalBytes: Long?,
     val usedBytes: Long?,
     val freeBytes: Long?
-)
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("total", totalBytes ?: JSONObject.NULL)
+        put("used", usedBytes ?: JSONObject.NULL)
+        put("free", freeBytes ?: JSONObject.NULL)
+    }
+
+    companion object {
+        fun fromJson(obj: JSONObject?): QuotaInfo? {
+            if (obj == null) return null
+            val total = if (obj.has("total") && !obj.isNull("total")) obj.optLong("total") else null
+            val used = if (obj.has("used") && !obj.isNull("used")) obj.optLong("used") else null
+            val free = if (obj.has("free") && !obj.isNull("free")) obj.optLong("free") else null
+            if (total == null && used == null && free == null) return null
+            return QuotaInfo(totalBytes = total, usedBytes = used, freeBytes = free)
+        }
+    }
+}
 
 data class CacheStats(
     val bytesUsed: Long,
@@ -253,7 +273,7 @@ data class AppSettings(
     val theme: ThemeMode = ThemeMode.DARK,
     val accent: AccentPreset = AccentPreset.MATRIX,
     val turboMode: Boolean = true,
-    val mirrorToInternalStorage: Boolean = true,
+    val mirrorToInternalStorage: Boolean = false,
     val maxAutoMirrorFileSizeMb: Int = 512,
     val autoMountOnBoot: Boolean = false,
     val mountOnLaunch: Boolean = true,
@@ -294,7 +314,7 @@ data class AppSettings(
                 theme = ThemeMode.fromWire(obj.optString("theme", "dark")),
                 accent = AccentPreset.fromWire(obj.optString("accent", "matrix")),
                 turboMode = obj.optBoolean("turboMode", true),
-                mirrorToInternalStorage = obj.optBoolean("mirrorToInternalStorage", true),
+                mirrorToInternalStorage = false,
                 maxAutoMirrorFileSizeMb = obj.optInt("maxAutoMirrorFileSizeMb", 512).coerceIn(10, 16384),
                 autoMountOnBoot = obj.optBoolean("autoMountOnBoot", false),
                 mountOnLaunch = obj.optBoolean("mountOnLaunch", true),

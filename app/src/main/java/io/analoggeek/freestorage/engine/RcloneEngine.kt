@@ -68,14 +68,14 @@ class RcloneEngine(
     val httpClient: OkHttpClient = OkHttpClient.Builder()
         .dispatcher(
             Dispatcher().apply {
-                maxRequests = 128
-                maxRequestsPerHost = 64
+                maxRequests = 256
+                maxRequestsPerHost = 128
             }
         )
-        .connectionPool(ConnectionPool(32, 5, TimeUnit.MINUTES))
+        .connectionPool(ConnectionPool(64, 10, TimeUnit.MINUTES))
         .connectTimeout(3, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .writeTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(120, TimeUnit.SECONDS)
+        .writeTimeout(120, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true)
         .build()
 
@@ -102,7 +102,8 @@ class RcloneEngine(
         "TMPDIR" to context.cacheDir.absolutePath,
         "HOME" to store.dataDir.absolutePath,
         "XDG_CONFIG_HOME" to store.dataDir.absolutePath,
-        "XDG_CACHE_HOME" to context.cacheDir.absolutePath
+        "XDG_CACHE_HOME" to context.cacheDir.absolutePath,
+        "GODEBUG" to "netdns=cgo"
     )
 
     suspend fun version(): String? = withContext(Dispatchers.IO) {

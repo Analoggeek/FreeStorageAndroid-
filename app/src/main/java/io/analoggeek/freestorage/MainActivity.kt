@@ -19,11 +19,9 @@ import io.analoggeek.freestorage.ui.theme.FreeStorageTheme
 
 class MainActivity : ComponentActivity() {
 
-    private val permissionsLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) {
-        AppContainer.get(this).mounts.rebindInternalStorageBridges()
-    }
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* optional */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,23 +35,12 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        val needed = mutableListOf<String>()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                needed.add(Manifest.permission.POST_NOTIFICATIONS)
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-        }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                needed.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                needed.add(Manifest.permission.READ_EXTERNAL_STORAGE)
-            }
-        }
-        if (needed.isNotEmpty()) {
-            permissionsLauncher.launch(needed.toTypedArray())
         }
 
-        // Silent background check so the Update button lights up automatically when a new APK is released
         container.updater.checkForUpdates(silentIfUpToDate = true)
 
         setContent {
@@ -69,7 +56,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleShortcutIntent(intent)
+        if (handleShortcutIntent(intent)) {
+            finish()
+        }
     }
 
     private fun handleShortcutIntent(intent: Intent?): Boolean {
@@ -83,9 +72,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        val container = AppContainer.get(this)
-        container.mounts.rebindInternalStorageBridges()
-        container.updater.resumePendingInstallIfPermitted()
+        FreeStorageDocumentsProvider.notifyRootsChanged(this)
+        AppContainer.get(this).updater.resumePendingInstallIfPermitted()
     }
 
     companion object {
