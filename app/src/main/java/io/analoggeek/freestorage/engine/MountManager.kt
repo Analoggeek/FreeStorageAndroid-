@@ -59,6 +59,14 @@ class MountManager(
     val davPass: String = buildRandomToken(24)
     val davAuthHeader: String = Credentials.basic(davUser, davPass)
 
+    val internalBridge = InternalStorageMountBridge(
+        context = appContext,
+        store = store,
+        engine = engine,
+        davAuthHeaderProvider = { davAuthHeader },
+        activePortsLookup = { id -> activeRuntimePorts(id) }
+    )
+
     private class RuntimeNode(
         val driveId: String,
         @Volatile var state: MountState = MountState.STARTING,
@@ -304,6 +312,10 @@ class MountManager(
             node.error = null
             store.updateDrive(driveId) { it.copy(lastMountedAt = now, connected = true) }
 
+            internalBridge.startForDrive(drive, rcPort, davPort) {
+                publishSnapshots()
+            }
+
             publishSnapshots()
             FreeStorageDocumentsProvider.notifyRootsChanged(appContext)
             syncForegroundService()
@@ -377,12 +389,29 @@ class MountManager(
         }
     }
 
+    /**
+     * Called when the user returns from granting Android 'All files access' so all currently
+     * mounted drives immediately appear inside `/storage/emulated/0/FreeStorage/`.
+     */
+    fun rebindInternalStorageBridges() {
+        if (!InternalStorageMountBridge.hasAllFilesAccess(appContext)) return
+        for ((id, node) in nodes) {
+            if (node.state == MountState.MOUNTED) {
+                val drive = store.findDrive(id) ?: continue
+                internalBridge.startForDrive(drive, node.rcPort, node.davPort) {
+                    publishSnapshots()
+                }
+            }
+        }
+    }
+
     suspend fun unmount(driveId: String, quiet: Boolean = false) = withContext(Dispatchers.IO) {
         val node = nodes[driveId] ?: return@withContext
         val driveName = store.findDrive(driveId)?.name ?: driveId
         node.state = MountState.STOPPING
         publishSnapshots()
 
+        runCatching { internalBridge.stopForDrive(driveId, flushPendingUploads = true) }
         runCatching { node.ftpProcess?.destroyForcibly() }
         runCatching { engine.rcBlocking(node.rcPort, "core/quit", JSONObject()) }
         val proc = node.process
@@ -610,6 +639,8 @@ class MountManager(
             rcPort = node.rcPort,
             davPort = node.davPort,
             ftpPort = node.ftpPort,
+            localMountPath = internalBridge.localMountPathFor(node.driveId),
+            bridgeMode = internalBridge.bridgeModeFor(node.driveId),
             mountedSince = node.mountedSince,
             error = node.error,
             stats = node.stats,

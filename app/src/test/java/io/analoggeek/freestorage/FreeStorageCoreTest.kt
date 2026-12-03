@@ -1,5 +1,6 @@
 package io.analoggeek.freestorage
 
+import io.analoggeek.freestorage.engine.InternalStorageMountBridge
 import io.analoggeek.freestorage.model.AccentPreset
 import io.analoggeek.freestorage.model.AccountIdentity
 import io.analoggeek.freestorage.model.AppSettings
@@ -70,6 +71,8 @@ class FreeStorageCoreTest {
         val defaults = AppSettings()
         assertEquals(AccentPreset.MATRIX, defaults.accent)
         assertTrue(defaults.turboMode)
+        assertTrue(defaults.mirrorToInternalStorage)
+        assertEquals(512, defaults.maxAutoMirrorFileSizeMb)
 
         val drive = DriveConfig(
             id = "d_abc",
@@ -82,13 +85,19 @@ class FreeStorageCoreTest {
             readOnly = true,
             user = AccountIdentity(email = "alex@example.com", name = "Alex")
         )
+        assertEquals("Work Drive (G)", InternalStorageMountBridge.driveFolderName(drive))
         val restored = DriveConfig.fromJson(drive.toJson())
         assertEquals(drive.id, restored.id)
         assertEquals("alex@example.com", restored.user?.email)
         assertTrue(restored.readOnly)
 
-        val snap = MountRuntimeSnapshot(driveId = drive.id, ftpPort = 21210)
+        val snap = MountRuntimeSnapshot(
+            driveId = drive.id,
+            ftpPort = 21210,
+            localMountPath = "/storage/emulated/0/FreeStorage/Work Drive (G)"
+        )
         assertEquals(21210, snap.ftpPort)
+        assertEquals("/storage/emulated/0/FreeStorage/Work Drive (G)", snap.localMountPath)
 
         val settings = AppSettings(
             theme = ThemeMode.LIGHT,

@@ -2,6 +2,16 @@
 
 All notable changes to **FreeStorage for Android** are documented in this file.
 
+## [1.2.0] — 2026-12-03
+
+### Added
+- **Direct Internal Storage Mount Bridge (`InternalStorageMountBridge`):** Mounts every cloud drive directly inside `/storage/emulated/0/FreeStorage/<DriveName> (<Tag>)/` (`MANAGE_EXTERNAL_STORAGE`) so mounted drives appear natively inside **Xiaomi Mi File Manager, Samsung My Files, Realme/Oppo/OnePlus My Files, Vivo File Manager, and Files by Google ("Internal storage")** with live two-way sync, automatic `MediaScannerConnection` indexing, `.stream.m3u` zero-disk 4K streaming stubs, and automatic Kernel FUSE (`rclone mount`) when root is available.
+- **1-Tap Main File Manager Access Setup Banner:** Guides Android 11–15 users to enable `All files access` in one tap and auto-binds all active mounts on return.
+
+### Fixed
+- **Main File Manager Folder Navigation (`FileManagerLauncher`):** Launches OEM & system file managers directly into `Internal Storage / FreeStorage / <DriveName>` via `com.android.externalstorage.documents` (`primary:FreeStorage/...`).
+- **AOSP `DocumentsProvider` Root Compatibility:** Uses bitmap `R.drawable.app_logo`, removes `FLAG_SUPPORTS_EJECT`, and sets `COLUMN_MIME_TYPES` to `null` so SAF virtual roots render cleanly across all Android 8–15 `DocumentsUI` builds.
+
 ## [1.1.0] — 2026-12-02
 
 ### Added

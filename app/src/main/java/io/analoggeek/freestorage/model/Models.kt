@@ -203,6 +203,8 @@ data class MountRuntimeSnapshot(
     val rcPort: Int = 0,
     val davPort: Int = 0,
     val ftpPort: Int = 0,
+    val localMountPath: String? = null,
+    val bridgeMode: String = "",
     val mountedSince: Long? = null,
     val error: String? = null,
     val stats: MountStats = MountStats(),
@@ -251,6 +253,8 @@ data class AppSettings(
     val theme: ThemeMode = ThemeMode.DARK,
     val accent: AccentPreset = AccentPreset.MATRIX,
     val turboMode: Boolean = true,
+    val mirrorToInternalStorage: Boolean = true,
+    val maxAutoMirrorFileSizeMb: Int = 512,
     val autoMountOnBoot: Boolean = false,
     val mountOnLaunch: Boolean = true,
     val showForegroundNotification: Boolean = true,
@@ -266,6 +270,8 @@ data class AppSettings(
         put("theme", theme.wire)
         put("accent", accent.wire)
         put("turboMode", turboMode)
+        put("mirrorToInternalStorage", mirrorToInternalStorage)
+        put("maxAutoMirrorFileSizeMb", maxAutoMirrorFileSizeMb)
         put("autoMountOnBoot", autoMountOnBoot)
         put("mountOnLaunch", mountOnLaunch)
         put("showForegroundNotification", showForegroundNotification)
@@ -288,6 +294,8 @@ data class AppSettings(
                 theme = ThemeMode.fromWire(obj.optString("theme", "dark")),
                 accent = AccentPreset.fromWire(obj.optString("accent", "matrix")),
                 turboMode = obj.optBoolean("turboMode", true),
+                mirrorToInternalStorage = obj.optBoolean("mirrorToInternalStorage", true),
+                maxAutoMirrorFileSizeMb = obj.optInt("maxAutoMirrorFileSizeMb", 512).coerceIn(10, 16384),
                 autoMountOnBoot = obj.optBoolean("autoMountOnBoot", false),
                 mountOnLaunch = obj.optBoolean("mountOnLaunch", true),
                 showForegroundNotification = obj.optBoolean("showForegroundNotification", true),

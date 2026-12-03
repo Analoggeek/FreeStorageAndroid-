@@ -70,6 +70,7 @@ fun DriveCard(
     runtime: MountRuntimeSnapshot,
     onMountToggle: () -> Unit,
     onOpenInFileManager: () -> Unit,
+    onOpenSafVirtual: () -> Unit = {},
     onPinShortcut: () -> Unit,
     onOpenFtpBridge: () -> Unit,
     onBrowseInApp: () -> Unit,
@@ -206,6 +207,14 @@ fun DriveCard(
                                 }
                             )
                             DropdownMenuItem(
+                                text = { Text("Open Virtual SAF Stream (0 GB)") },
+                                leadingIcon = { Icon(Icons.Rounded.OpenInNew, null) },
+                                onClick = {
+                                    menuOpen = false
+                                    onOpenSafVirtual()
+                                }
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Mi / Samsung FTP Mount") },
                                 leadingIcon = { Icon(Icons.Rounded.Lan, null) },
                                 onClick = {
@@ -318,6 +327,26 @@ fun DriveCard(
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = palette.secondary
+                        )
+                    }
+                }
+
+                if (isMounted && !runtime.localMountPath.isNullOrBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = palette.primary.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.35f))
+                    ) {
+                        Text(
+                            text = "📁 Internal Storage › FreeStorage › ${drive.name} (${drive.mountTag})",
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
                         )
                     }
                 }
