@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FreeStorage</string>
+    <string name="saf_provider_label">FreeStorage Cloud Drive</string>
+    <string name="notification_channel_name">Mounted Cloud Drives</string>
+    <string name="notification_channel_desc">Keeps mounted cloud drives active for Android File Manager and media streaming</string>
+</resources>
