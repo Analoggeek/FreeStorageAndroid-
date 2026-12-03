@@ -2,7 +2,7 @@
 
 <img src="assets/logo.png" alt="Free Storage Android — Store More • Worry Less" width="148" height="148" />
 
-# Free Storage Android (`v1.2.0 Turbo`)
+# Free Storage Android (`v1.3.0 Turbo`)
 
 **STORE MORE • WORRY LESS — Mount every cloud account you own directly inside your phone's Main File Manager with `<1ms` Turbo VFS speed, 33 original connector icons, and zero root.**
 
@@ -14,9 +14,9 @@ Inspired by [FreeDrive for Windows](https://github.com/Analoggeek/FreeDrive) · 
 [![Backends](https://img.shields.io/badge/Cloud%20Connectors-33%20Original%20Icons%20%7C%2074%2B%20Engines-a3e635?style=flat-square)](#supported-cloud-providers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399?style=flat-square)](LICENSE)
 
-[**Download Latest v1.2.0 Turbo APK**](https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest) ·
+[**Download Latest v1.3.0 Turbo APK**](https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest) ·
 [**Hinglish Quickstart**](docs/quickstart-hinglish.md) ·
-[**v1.2.0 Release Notes**](docs/release-notes/v1.2.0.md) ·
+[**v1.3.0 Release Notes**](docs/release-notes/v1.3.0.md) ·
 [**Changelog**](CHANGELOG.md)
 
 </div>
@@ -29,7 +29,8 @@ Mobile cloud apps trap your files inside separate walled-garden silos, cap you a
 
 **FreeStorage** brings the full multi-cloud engine of [**FreeDrive**](https://github.com/Analoggeek/FreeDrive) natively to **Android phones and tablets**:
 
-- **Mounts Directly in Android's System File Manager:** Uses Android's official `DocumentsProvider` (SAF) + `StorageManager.openProxyFileDescriptor` so every mounted cloud account appears right inside your phone's native **Files** sidebar (`☰`), Solid Explorer, Material Files, VLC, and every app's system *Open / Save As* picker — **zero root required**.
+- **True Virtual External Storage Volumes (0 GB Phone Storage Used):** Uses Android's `DocumentsProvider` (SAF) + persisted `COLUMN_CAPACITY_BYTES` / `COLUMN_AVAILABLE_BYTES` so every cloud account appears as a separate **External Storage Volume** alongside *Internal Storage* and *USB/SD Card* — **never creating or copying folders into local storage**. Includes 1-tap Home Screen pinning of Android's External Storage Manager on Xiaomi, Realme, Oppo, Vivo, and Samsung devices.
+- **100% Unthrottled Full Internet Speed & `<1ms` Instant Data Access:** Holds `WIFI_MODE_FULL_LOW_LATENCY` + `PARTIAL_WAKE_LOCK`, uses Android native `netd` DNS (`GODEBUG=netdns=cgo`), pre-warms your entire recursive folder tree in RAM for `72h`, caps thumbnail headers to `512 KB`, and streams directly Cloud-to-RAM (`--vfs-cache-mode writes`, `16M → 1G` chunks, `512 KB` persistent sockets).
 - **Unlimited Simultaneous Cloud Drives:** Mount 3 Google Drives, 2 TeraBox 1 TB vaults, a OneDrive account, a Cloudflare R2 bucket, and your home NAS SMB share all at once. Each drive runs in its own isolated `librclone.so` process with its own VFS cache ceiling and live telemetry port.
 - **33 One-Click Providers · 74+ Built-In Backends:** Ships with `gulp79/rclone-extra v1.76.0` natively compiled for Android (`arm64-v8a`, `armeabi-v7a`, `x86_64`) — TeraBox, PikPak, Proton Drive, iCloud Drive, Filen, Internxt, SMB, S3, and Google Drive all work out of the box with zero extra downloads.
 - **Instant 4K Video Streaming & Seeking:** Scrubbing a multi-gigabyte MKV/MP4 from your File Manager streams only the requested byte-ranges via a `32 MB` chunked VFS cache + `64 MB` read-ahead window.
@@ -43,10 +44,10 @@ Grab the signed APK from [**GitHub Releases**](https://github.com/Analoggeek/Fre
 
 | File | Architecture | Recommended For |
 |---|---|---|
-| **`FreeStorage-1.2.0-arm64-v8a.apk`** | 64-bit ARM (`arm64-v8a`) | **99% of modern Android phones & tablets (Recommended)** |
-| `FreeStorage-1.2.0-armeabi-v7a.apk` | 32-bit ARM (`armeabi-v7a`) | Older 32-bit Android devices |
-| `FreeStorage-1.2.0-x86_64.apk` | 64-bit x86 (`x86_64`) | Android Studio Emulators & x86 Chromebooks |
-| `FreeStorage-1.2.0-universal.apk` | All ABIs combined | Universal single-file installer |
+| **`FreeStorage-1.3.0-arm64-v8a.apk`** | 64-bit ARM (`arm64-v8a`) | **99% of modern Android phones & tablets (Recommended)** |
+| `FreeStorage-1.3.0-armeabi-v7a.apk` | 32-bit ARM (`armeabi-v7a`) | Older 32-bit Android devices |
+| `FreeStorage-1.3.0-x86_64.apk` | 64-bit x86 (`x86_64`) | Android Studio Emulators & x86 Chromebooks |
+| `FreeStorage-1.3.0-universal.apk` | All ABIs combined | Universal single-file installer |
 
 Every APK is accompanied by a `.sha256` checksum file on the release page and signed with a persistent release certificate so future **Direct In-App Updates** install seamlessly over existing versions without losing any connected drives.
 

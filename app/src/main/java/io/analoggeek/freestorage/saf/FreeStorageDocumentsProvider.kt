@@ -27,9 +27,11 @@ import io.analoggeek.freestorage.AppContainer
 import io.analoggeek.freestorage.BuildConfig
 import io.analoggeek.freestorage.R
 import io.analoggeek.freestorage.model.CloudFileEntry
+import io.analoggeek.freestorage.model.Formatters
 import io.analoggeek.freestorage.model.MountState
 import io.analoggeek.freestorage.model.ProviderCatalog
 import io.analoggeek.freestorage.model.SafDocId
+import java.util.concurrent.Semaphore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -94,9 +96,14 @@ class FreeStorageDocumentsProvider : DocumentsProvider() {
         for (drive in allDrives) {
             val snap = snaps[drive.id]
             val isMounted = snap?.state == MountState.MOUNTED
+            val quota = snap?.quota ?: drive.quota
             val providerName = ProviderCatalog.find(drive.providerId)?.name ?: drive.rcloneType
             val summaryParts = mutableListOf<String>()
-            summaryParts.add(if (isMounted) "● Mounted" else "Tap to open")
+            if (quota?.freeBytes != null && quota.totalBytes != null && quota.totalBytes > 0L) {
+                summaryParts.add("${Formatters.bytes(quota.freeBytes)} free of ${Formatters.bytes(quota.totalBytes)}")
+            } else {
+                summaryParts.add(if (isMounted) "External Storage · Mounted" else "External Storage · Ready")
+            }
             drive.user?.displayLabel?.let { summaryParts.add(it) }
             summaryParts.add(providerName)
             if (drive.readOnly) summaryParts.add("Read-only")
@@ -115,10 +122,10 @@ class FreeStorageDocumentsProvider : DocumentsProvider() {
                 add(Root.COLUMN_FLAGS, flags)
                 add(Root.COLUMN_ICON, R.drawable.app_logo)
                 add(Root.COLUMN_MIME_TYPES, null)
-                snap?.quota?.freeBytes?.takeIf { it >= 0L }?.let {
+                quota?.freeBytes?.takeIf { it >= 0L }?.let {
                     add(Root.COLUMN_AVAILABLE_BYTES, it)
                 }
-                snap?.quota?.totalBytes?.takeIf { it > 0L }?.let {
+                quota?.totalBytes?.takeIf { it > 0L }?.let {
                     add(Root.COLUMN_CAPACITY_BYTES, it)
                 }
             }
@@ -625,32 +632,39 @@ class FreeStorageDocumentsProvider : DocumentsProvider() {
         val thumbFile = File(thumbDir, cacheKey)
 
         if (!thumbFile.exists() || thumbFile.length() == 0L) {
-            val davUrl = buildDavUrl(davPort, relPath)
-            val req = Request.Builder()
-                .url(davUrl)
-                .header("Authorization", c.mounts.davAuthHeader)
-                .header("Range", "bytes=0-4194303")
-                .get()
-                .build()
-            val rawBytes = c.engine.httpClient.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful && resp.code != 206) throw FileNotFoundException("Thumbnail fetch failed")
-                resp.body?.bytes() ?: throw FileNotFoundException("Empty image")
+            if (!thumbSemaphore.tryAcquire(3, java.util.concurrent.TimeUnit.SECONDS)) {
+                throw FileNotFoundException("Thumbnail queue busy")
             }
-            val targetW = (sizeHint?.x ?: 256).coerceAtLeast(64)
-            val targetH = (sizeHint?.y ?: 256).coerceAtLeast(64)
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, bounds)
-            var sample = 1
-            while (bounds.outWidth / (sample * 2) >= targetW && bounds.outHeight / (sample * 2) >= targetH) {
-                sample *= 2
+            try {
+                val davUrl = buildDavUrl(davPort, relPath)
+                val req = Request.Builder()
+                    .url(davUrl)
+                    .header("Authorization", c.mounts.davAuthHeader)
+                    .header("Range", "bytes=0-524287")
+                    .get()
+                    .build()
+                val rawBytes = c.engine.httpClient.newCall(req).execute().use { resp ->
+                    if (!resp.isSuccessful && resp.code != 206) throw FileNotFoundException("Thumbnail fetch failed")
+                    resp.body?.bytes() ?: throw FileNotFoundException("Empty image")
+                }
+                val targetW = (sizeHint?.x ?: 256).coerceAtLeast(64)
+                val targetH = (sizeHint?.y ?: 256).coerceAtLeast(64)
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, bounds)
+                var sample = 1
+                while (bounds.outWidth / (sample * 2) >= targetW && bounds.outHeight / (sample * 2) >= targetH) {
+                    sample *= 2
+                }
+                val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
+                val bmp = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, decodeOpts)
+                    ?: throw FileNotFoundException("Unable to decode thumbnail")
+                FileOutputStream(thumbFile).use { out ->
+                    bmp.compress(Bitmap.CompressFormat.JPEG, 78, out)
+                }
+                bmp.recycle()
+            } finally {
+                thumbSemaphore.release()
             }
-            val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
-            val bmp = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, decodeOpts)
-                ?: throw FileNotFoundException("Unable to decode thumbnail")
-            FileOutputStream(thumbFile).use { out ->
-                bmp.compress(Bitmap.CompressFormat.JPEG, 80, out)
-            }
-            bmp.recycle()
         }
 
         val pfd = ParcelFileDescriptor.open(thumbFile, ParcelFileDescriptor.MODE_READ_ONLY)
@@ -833,7 +847,7 @@ class FreeStorageDocumentsProvider : DocumentsProvider() {
                 throw ErrnoException("onRead", OsConstants.EIO)
             }
             activeResponse = resp
-            activeStream = BufferedInputStream(raw, 256 * 1024)
+            activeStream = BufferedInputStream(raw, 512 * 1024)
             streamOffset = startOffset
         }
 
@@ -896,6 +910,7 @@ class FreeStorageDocumentsProvider : DocumentsProvider() {
         private val dirCache = ConcurrentHashMap<String, CachedDirListing>()
         private val entryCache = ConcurrentHashMap<String, CloudFileEntry>()
         private val revalidatingDirs = ConcurrentHashMap.newKeySet<String>()
+        private val thumbSemaphore = Semaphore(4)
 
         private val DEFAULT_ROOT_PROJECTION = arrayOf(
             Root.COLUMN_ROOT_ID,

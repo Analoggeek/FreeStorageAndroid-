@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "versionCode": 120,
+  "version": "1.3.0",
+  "versionCode": 130,
   "packageId": "io.analoggeek.freestorage",
   "githubRepo": "Analoggeek/FreeStorageAndroid-",
   "engineFlavor": "rclone-extra-v1.76.0"

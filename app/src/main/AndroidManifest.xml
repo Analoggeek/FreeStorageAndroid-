@@ -1,18 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
-    <uses-permission
-        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
-        tools:ignore="ScopedStorage" />
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
@@ -23,29 +21,18 @@
     <queries>
         <package android:name="com.android.documentsui" />
         <package android:name="com.google.android.documentsui" />
-        <package android:name="com.android.externalstorage" />
         <package android:name="com.google.android.apps.nbu.files" />
+        <package android:name="me.zhanghai.android.files" />
+        <package android:name="pl.solidexplorer2" />
         <package android:name="com.mi.android.globalFileexplorer" />
         <package android:name="com.sec.android.app.myfiles" />
         <package android:name="com.coloros.filemanager" />
         <package android:name="com.oplus.filemanager" />
         <package android:name="com.vivo.filemanager" />
-        <package android:name="com.android.filemanager" />
-        <package android:name="me.zhanghai.android.files" />
-        <package android:name="pl.solidexplorer2" />
-        <package android:name="com.alphainventor.filemanager" />
         <package android:name="com.cxinventor.file.explorer" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="vnd.android.document/root" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:mimeType="vnd.android.document/directory" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:mimeType="resource/folder" />
         </intent>
         <intent>
             <action android:name="android.provider.action.BROWSE" />
@@ -66,7 +53,6 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:requestLegacyExternalStorage="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.FreeStorage">
@@ -82,7 +68,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Direct Android System File Manager Mount (Storage Access Framework) -->
+        <!-- Virtual External Storage Volume Mount (Android Storage Access Framework) -->
         <provider
             android:name=".saf.FreeStorageDocumentsProvider"
             android:authorities="io.analoggeek.freestorage.documents"
@@ -96,7 +82,7 @@
             </intent-filter>
         </provider>
 
-        <!-- FileProvider for Direct In-App APK Self-Update & Shared Previews -->
+        <!-- FileProvider for Direct In-App APK Self-Update -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -107,7 +93,7 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- Persistent Foreground Mount Supervisor Service -->
+        <!-- High-Speed Unthrottled Foreground Mount Supervisor Service -->
         <service
             android:name=".service.FreeStorageMountService"
             android:enabled="true"

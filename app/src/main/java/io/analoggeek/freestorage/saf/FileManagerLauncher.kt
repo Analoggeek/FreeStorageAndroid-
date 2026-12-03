@@ -10,148 +10,46 @@ import android.os.Build
 import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsIntent
-import io.analoggeek.freestorage.AppContainer
 import io.analoggeek.freestorage.MainActivity
 import io.analoggeek.freestorage.R
-import io.analoggeek.freestorage.engine.InternalStorageMountBridge
 import io.analoggeek.freestorage.model.DriveConfig
 
+/**
+ * Launches Android's native External Storage File Manager (`DocumentsUI` / `Files`)
+ * directly into the mounted Virtual External Storage Volume (`G:`, `T:`, `M:`) —
+ * ZERO local folders created on phone storage, 100% virtual External Storage mount!
+ */
 object FileManagerLauncher {
 
-    private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
-
-    private val OEM_MAIN_FILE_MANAGERS = listOf(
-        "com.mi.android.globalFileexplorer", // Xiaomi / Redmi / POCO Main File Manager
-        "com.sec.android.app.myfiles",       // Samsung My Files
-        "com.coloros.filemanager",           // Realme / Oppo / OnePlus My Files
-        "com.oplus.filemanager",             // OnePlus / Oppo OxygenOS & ColorOS
-        "com.vivo.filemanager",              // Vivo / iQOO File Manager
-        "com.android.filemanager",           // Generic OEM File Manager
-        "me.zhanghai.android.files",         // Material Files
-        "pl.solidexplorer2",                 // Solid Explorer
-        "com.cxinventor.file.explorer",      // CX File Explorer
-        "com.alphainventor.filemanager",     // File Manager +
-        "com.google.android.apps.nbu.files", // Files by Google
-        "com.google.android.documentsui",    // Android System Files (Mainline)
-        "com.android.documentsui"            // Android System Files (AOSP)
+    private val EXTERNAL_STORAGE_FILE_MANAGERS = listOf(
+        "com.google.android.documentsui", // Android 10–15 System Storage & Files Manager
+        "com.android.documentsui",        // AOSP System Storage & Files Manager
+        "me.zhanghai.android.files",      // Material Files (Native SAF External Roots)
+        "com.google.android.apps.nbu.files"
     )
 
-    private val DOCUMENTS_UI_PACKAGES = listOf(
-        "com.google.android.documentsui",
-        "com.android.documentsui",
-        "me.zhanghai.android.files"
-    )
-
-    /**
-     * Opens the mounted Cloud Drive directly inside the user's REAL Phone Main File Manager
-     * (`/Internal Storage/FreeStorage/<DriveName> (<Tag>)/`).
-     *
-     * If 'All files access' has not been granted yet on Android 11+, guides the user to the
-     * 1-tap toggle so `/Internal Storage/FreeStorage` can be mounted immediately!
-     */
     fun openMountedDriveInFileManager(context: Context, driveId: String?): Boolean {
-        val container = AppContainer.get(context)
-        val drive = driveId?.let { container.store.findDrive(it) }
-
-        if (container.store.settings.value.mirrorToInternalStorage) {
-            if (!InternalStorageMountBridge.hasAllFilesAccess(context)) {
-                Toast.makeText(
-                    context,
-                    "Enable 'All files access' once so FreeStorage mounts inside your Main File Manager!",
-                    Toast.LENGTH_LONG
-                ).show()
-                InternalStorageMountBridge.requestAllFilesAccess(context)
-                return true
-            }
-
-            val rootDir = InternalStorageMountBridge.freeStorageRootDir().apply { mkdirs() }
-            val targetDir = if (drive != null) {
-                InternalStorageMountBridge.driveMountDir(drive).apply { mkdirs() }
-            } else {
-                rootDir
-            }
-
-            // Ensure bridge is actively running if drive is mounted
-            container.mounts.rebindInternalStorageBridges()
-
-            val relSubPath = if (drive != null) {
-                "FreeStorage/${InternalStorageMountBridge.driveFolderName(drive)}"
-            } else {
-                "FreeStorage"
-            }
-
-            val extDocUri = DocumentsContract.buildDocumentUri(
-                EXTERNAL_STORAGE_AUTHORITY,
-                "primary:$relSubPath"
-            )
-
-            // 1. Try opening exact Internal Storage directory in OEM / System File Managers
-            for (pkg in OEM_MAIN_FILE_MANAGERS) {
-                val dirIntent = Intent(Intent.ACTION_VIEW).apply {
-                    setPackage(pkg)
-                    setDataAndType(extDocUri, DocumentsContract.Document.MIME_TYPE_DIR)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                if (tryStart(context, dirIntent)) {
-                    Toast.makeText(
-                        context,
-                        "Mounted at: Internal Storage / $relSubPath",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    return true
-                }
-
-                val rootModeIntent = Intent(Intent.ACTION_VIEW).apply {
-                    setPackage(pkg)
-                    setDataAndType(extDocUri, "resource/folder")
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                if (tryStart(context, rootModeIntent)) {
-                    return true
-                }
-            }
-
-            // 2. Generic directory VIEW intent across any installed File Manager
-            val genericDir = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(extDocUri, DocumentsContract.Document.MIME_TYPE_DIR)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            if (tryStart(context, genericDir)) return true
-
-            // 3. Launch the phone's installed OEM Main File Manager app directly and show exact path!
-            for (pkg in OEM_MAIN_FILE_MANAGERS) {
-                val launch = context.packageManager.getLaunchIntentForPackage(pkg)
-                if (launch != null) {
-                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    if (tryStart(context, launch)) {
-                        Toast.makeText(
-                            context,
-                            "Open Internal Storage → $relSubPath (${targetDir.absolutePath})",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        return true
-                    }
-                }
-            }
-        }
-
         return openSafVirtualVolume(context, driveId)
     }
 
     /**
-     * Opens Android's zero-disk Virtual SAF Volume (`DocumentsUI` / `FreeStorageDocumentsProvider`)
-     * for instant byte-range streaming of huge cloud libraries without using phone storage.
+     * Opens the mounted Cloud Drive as a separate Virtual External Storage Volume
+     * (alongside Internal Storage & SD Card / USB OTG) inside Android's System Storage Manager.
      */
     fun openSafVirtualVolume(context: Context, driveId: String?): Boolean {
+        FreeStorageDocumentsProvider.notifyRootsChanged(context)
+
         val rootUri: Uri = if (!driveId.isNullOrBlank()) {
             DocumentsContract.buildRootUri(FreeStorageDocumentsProvider.AUTHORITY, driveId)
         } else {
             DocumentsContract.buildRootsUri(FreeStorageDocumentsProvider.AUTHORITY)
         }
 
-        for (pkg in DOCUMENTS_UI_PACKAGES) {
+        // 1. Target Android's native System Storage File Manager (DocumentsUI) exported root viewer
+        for (pkg in EXTERNAL_STORAGE_FILE_MANAGERS) {
             val pkgViewIntent = Intent(Intent.ACTION_VIEW).apply {
                 setPackage(pkg)
+                addCategory(Intent.CATEGORY_DEFAULT)
                 setDataAndType(rootUri, DocumentsContract.Root.MIME_TYPE_ITEM)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
@@ -159,13 +57,16 @@ object FileManagerLauncher {
 
             val pkgBrowseIntent = Intent("android.provider.action.BROWSE").apply {
                 setPackage(pkg)
+                addCategory(Intent.CATEGORY_DEFAULT)
                 data = rootUri
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             if (tryStart(context, pkgBrowseIntent)) return true
         }
 
+        // 2. Generic External Root VIEW intent
         val genericRoot = Intent(Intent.ACTION_VIEW).apply {
+            addCategory(Intent.CATEGORY_DEFAULT)
             setDataAndType(rootUri, DocumentsContract.Root.MIME_TYPE_ITEM)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
@@ -177,17 +78,73 @@ object FileManagerLauncher {
         }
         if (tryStart(context, genericBrowse)) return true
 
+        // 3. Direct System Files app launcher fallback
+        for (pkg in EXTERNAL_STORAGE_FILE_MANAGERS) {
+            val launch = context.packageManager.getLaunchIntentForPackage(pkg)
+            if (launch != null) {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (tryStart(context, launch)) {
+                    Toast.makeText(
+                        context,
+                        "Tap ☰ top-left menu to switch between Internal Storage & Mounted External Cloud Volumes!",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return true
+                }
+            }
+        }
+
         Toast.makeText(
             context,
-            "Mounted at Internal Storage / FreeStorage — open any File Manager to browse!",
+            "Could not launch System External Storage viewer — use 'Mi/Samsung Network Mount' for OEM File Managers.",
             Toast.LENGTH_LONG
         ).show()
         return false
     }
 
     /**
-     * Pins a direct shortcut onto the user's Android Home Screen that opens the mounted
-     * Cloud Drive inside their Main File Manager!
+     * Pins Android's External Storage File Manager onto the phone's Home Screen
+     * (essential on Xiaomi, Realme, Oppo, Vivo & Samsung where OEM skins hide the native
+     * Android `Files` External Storage Manager icon from the launcher!).
+     */
+    fun pinExternalStorageManagerToHomeScreen(context: Context, firstDriveId: String?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val sm = context.getSystemService(ShortcutManager::class.java) ?: return
+        if (!sm.isRequestPinShortcutSupported) {
+            Toast.makeText(context, "Launcher does not support pinned shortcuts.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val targetIntent = Intent(context, MainActivity::class.java).apply {
+            action = MainActivity.ACTION_OPEN_DRIVE_IN_FILES
+            if (!firstDriveId.isNullOrBlank()) {
+                putExtra(MainActivity.EXTRA_DRIVE_ID, firstDriveId)
+            }
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+
+        runCatching {
+            val shortcut = ShortcutInfo.Builder(context, "external_storage_manager_hub")
+                .setShortLabel("External Storage")
+                .setLongLabel("Open Mounted Cloud External Storage")
+                .setIcon(Icon.createWithResource(context, R.mipmap.ic_launcher))
+                .setIntent(targetIntent)
+                .build()
+
+            if (sm.requestPinShortcut(shortcut, null)) {
+                Toast.makeText(
+                    context,
+                    "Pinning 'External Storage' File Manager to Home Screen…",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }.onFailure { err ->
+            Toast.makeText(context, "Shortcut error: ${err.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
+     * Pins a specific External Cloud Volume (e.g. `Work Drive (G:)`) onto the Home Screen!
      */
     fun pinDriveToHomeScreen(context: Context, drive: DriveConfig) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -206,14 +163,13 @@ object FileManagerLauncher {
         runCatching {
             val shortcut = ShortcutInfo.Builder(context, "saf_drive_${drive.id}")
                 .setShortLabel("${drive.name} (${drive.mountTag}:)")
-                .setLongLabel("Open ${drive.name} in File Manager")
+                .setLongLabel("Open ${drive.name} External Storage")
                 .setIcon(Icon.createWithResource(context, R.mipmap.ic_launcher))
                 .setIntent(targetIntent)
                 .build()
 
-            val requested = sm.requestPinShortcut(shortcut, null)
-            if (requested) {
-                Toast.makeText(context, "Pinning '${drive.name}' to Home Screen…", Toast.LENGTH_SHORT).show()
+            if (sm.requestPinShortcut(shortcut, null)) {
+                Toast.makeText(context, "Pinning '${drive.name} (${drive.mountTag}:)' External Volume…", Toast.LENGTH_SHORT).show()
             }
         }.onFailure { err ->
             Toast.makeText(context, "Shortcut error: ${err.message}", Toast.LENGTH_SHORT).show()
