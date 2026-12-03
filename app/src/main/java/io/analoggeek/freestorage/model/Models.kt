@@ -202,6 +202,7 @@ data class MountRuntimeSnapshot(
     val state: MountState = MountState.IDLE,
     val rcPort: Int = 0,
     val davPort: Int = 0,
+    val ftpPort: Int = 0,
     val mountedSince: Long? = null,
     val error: String? = null,
     val stats: MountStats = MountStats(),
@@ -234,6 +235,7 @@ enum class ThemeMode(val wire: String) {
 }
 
 enum class AccentPreset(val wire: String, val label: String) {
+    MATRIX("matrix", "Neon Android"),
     AURORA("aurora", "Aurora"),
     EMERALD("emerald", "Emerald"),
     SUNSET("sunset", "Sunset"),
@@ -241,13 +243,14 @@ enum class AccentPreset(val wire: String, val label: String) {
 
     companion object {
         fun fromWire(v: String?): AccentPreset =
-            entries.firstOrNull { it.wire.equals(v, ignoreCase = true) } ?: AURORA
+            entries.firstOrNull { it.wire.equals(v, ignoreCase = true) } ?: MATRIX
     }
 }
 
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.DARK,
-    val accent: AccentPreset = AccentPreset.AURORA,
+    val accent: AccentPreset = AccentPreset.MATRIX,
+    val turboMode: Boolean = true,
     val autoMountOnBoot: Boolean = false,
     val mountOnLaunch: Boolean = true,
     val showForegroundNotification: Boolean = true,
@@ -262,6 +265,7 @@ data class AppSettings(
     fun toJson(): JSONObject = JSONObject().apply {
         put("theme", theme.wire)
         put("accent", accent.wire)
+        put("turboMode", turboMode)
         put("autoMountOnBoot", autoMountOnBoot)
         put("mountOnLaunch", mountOnLaunch)
         put("showForegroundNotification", showForegroundNotification)
@@ -282,7 +286,8 @@ data class AppSettings(
             val rawAge = obj.optString("cacheMaxAge", "72h")
             return AppSettings(
                 theme = ThemeMode.fromWire(obj.optString("theme", "dark")),
-                accent = AccentPreset.fromWire(obj.optString("accent", "aurora")),
+                accent = AccentPreset.fromWire(obj.optString("accent", "matrix")),
+                turboMode = obj.optBoolean("turboMode", true),
                 autoMountOnBoot = obj.optBoolean("autoMountOnBoot", false),
                 mountOnLaunch = obj.optBoolean("mountOnLaunch", true),
                 showForegroundNotification = obj.optBoolean("showForegroundNotification", true),

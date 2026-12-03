@@ -2,7 +2,11 @@ package io.analoggeek.freestorage.ui.components
 
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +25,6 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -39,11 +42,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.analoggeek.freestorage.BuildConfig
+import io.analoggeek.freestorage.R
 import io.analoggeek.freestorage.model.Formatters
 import io.analoggeek.freestorage.model.ReleaseUpdateInfo
 import io.analoggeek.freestorage.model.UpdateUiState
@@ -83,26 +89,30 @@ fun UpdateSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = palette.primary.copy(alpha = 0.18f)
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF040906))
+                        .border(1.dp, palette.primary.copy(alpha = 0.55f), RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.SystemUpdateAlt,
-                        contentDescription = null,
-                        tint = palette.primary,
-                        modifier = Modifier.padding(11.dp)
+                    Image(
+                        painter = painterResource(id = R.drawable.app_logo),
+                        contentDescription = "FreeStorage Logo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(44.dp)
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Direct App Updater",
+                        text = "Direct OTA App Updater",
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         color = palette.textPrimary
                     )
                     Text(
-                        text = "Installed: v${BuildConfig.VERSION_NAME} · Device ABI: $deviceAbi",
+                        text = "Installed: v${BuildConfig.VERSION_NAME} · ABI: $deviceAbi",
                         fontSize = 12.5.sp,
                         color = palette.textSecondary
                     )
@@ -152,14 +162,14 @@ fun UpdateSheet(
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = palette.primary,
-                            contentColor = Color.White
+                            contentColor = Color(0xFF031408)
                         )
                     ) {
                         Icon(Icons.Rounded.Download, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = "Update Now to v${state.info.latestVersion} (${Formatters.bytes(state.info.apkSizeBytes)})",
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.ExtraBold
                         )
                     }
                 }
@@ -189,7 +199,7 @@ fun UpdateSheet(
                                     color = palette.textPrimary
                                 )
                                 Text(
-                                    text = "You are running the latest release (v${BuildConfig.VERSION_NAME}).",
+                                    text = "Running latest Turbo build (v${BuildConfig.VERSION_NAME}).",
                                     fontSize = 12.5.sp,
                                     color = palette.textSecondary
                                 )
@@ -349,7 +359,7 @@ fun UpdateSheet(
                             contentColor = Color(0xFF04130D)
                         )
                     ) {
-                        Text("Install Update Now", fontWeight = FontWeight.Bold)
+                        Text("Install Update Now", fontWeight = FontWeight.ExtraBold)
                     }
                 }
 
@@ -381,11 +391,15 @@ fun UpdateSheet(
                         Button(
                             onClick = onCheckNow,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(13.dp)
+                            shape = RoundedCornerShape(13.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = palette.primary,
+                                contentColor = Color(0xFF031408)
+                            )
                         ) {
                             Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Retry")
+                            Text("Retry", fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
                             onClick = {

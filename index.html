@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>FreeStorage for Android — Unlimited Cloud Drives Mounted in File Manager</title>
-<meta name="description" content="FreeStorage mounts Google Drive, TeraBox (1 TB), OneDrive, Dropbox, MEGA, S3, WebDAV, SMB and 30+ cloud services directly inside your Android File Manager via native SAF. Unlimited drives, direct OTA self-update, no root, MIT open source." />
+<title>Free Storage Android — Store More • Worry Less (v1.1.0 Turbo)</title>
+<meta name="description" content="FreeStorage v1.1.0 Turbo mounts Google Drive, TeraBox (1 TB), OneDrive, Dropbox, MEGA, S3, WebDAV, SMB and 33 original-icon cloud connectors directly inside your phone's Main File Manager with <1ms VFS RAM folder cache, 4x parallel streaming, and 1-tap OTA updates." />
 <meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#05060d" />
+<meta name="theme-color" content="#040906" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="FreeStorage for Android — Cloud Drives Directly in File Manager" />
-<meta property="og:description" content="Every cloud account mounted natively in Android's Files app. 33 one-click providers, 74+ backends, TeraBox 1 TB cookie capture, direct in-app OTA updates." />
-<meta property="og:image" content="assets/social.svg" />
+<meta property="og:title" content="Free Storage Android — Store More • Worry Less (v1.1.0 Turbo)" />
+<meta property="og:description" content="Unlimited cloud drives mounted natively in your phone's Main File Manager. 33 original connector icons, <1ms VFS RAM cache, OEM FTP Bridge, and 1-tap OTA updates." />
+<meta property="og:image" content="assets/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="assets/social.svg" />
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
-<link rel="preload" href="assets/logo.svg" as="image" type="image/svg+xml" />
+<meta name="twitter:image" content="assets/logo.png" />
+<link rel="icon" href="assets/logo.png" type="image/png" />
+<link rel="preload" href="assets/logo.png" as="image" type="image/png" />
 <link rel="stylesheet" href="styles.css" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "FreeStorage",
+  "name": "Free Storage Android",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Android 8.0+",
-  "softwareVersion": "1.0.0",
+  "softwareVersion": "1.1.0",
   "license": "https://opensource.org/licenses/MIT",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "description": "Mounts unlimited cloud accounts (Google Drive, TeraBox, OneDrive, Dropbox, S3, WebDAV, SMB) directly into Android's native File Manager via Storage Access Framework.",
+  "description": "Mounts unlimited cloud accounts (Google Drive, TeraBox, OneDrive, Dropbox, S3, WebDAV, SMB) directly into your Android phone's Main File Manager with Turbo <1ms VFS caching.",
   "downloadUrl": "https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest"
 }
 </script>
@@ -51,14 +51,14 @@
 <header class="nav" id="nav">
   <div class="shell nav-inner">
     <a class="brand" href="#top" aria-label="FreeStorage home">
-      <img src="assets/logo.svg" alt="" width="34" height="34" />
+      <img src="assets/logo.png" alt="Free Storage Android Logo" width="38" height="38" />
       <span>Free<em>Storage</em></span>
     </a>
 
     <nav class="nav-links" aria-label="Main">
-      <a href="#features">Features</a>
-      <a href="#providers">Providers</a>
-      <a href="#how">SAF Mount</a>
+      <a href="#features">Turbo v1.1</a>
+      <a href="#providers">33 Connectors</a>
+      <a href="#how">Main File Manager</a>
       <a href="#compare">Architecture</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -79,9 +79,9 @@
 
 <div class="drawer" id="drawer" hidden>
   <nav aria-label="Mobile">
-    <a href="#features">Features</a>
-    <a href="#providers">Providers</a>
-    <a href="#how">SAF Mount</a>
+    <a href="#features">Turbo v1.1</a>
+    <a href="#providers">33 Connectors</a>
+    <a href="#how">Main File Manager</a>
     <a href="#compare">Architecture</a>
     <a href="#faq">FAQ</a>
     <a class="btn primary" href="#download">Download Android APK</a>
@@ -95,41 +95,41 @@
 <section class="hero">
   <div class="shell hero-grid">
     <div class="hero-copy">
-      <span class="badge reveal"><span class="dot"></span><span id="hero-version-badge">v1.0.0 · Android 8.0 – 15+ · No Root · MIT Open Source</span></span>
+      <span class="badge reveal"><span class="dot"></span><span id="hero-version-badge">v1.1.0 Turbo · Store More • Worry Less · Android 8.0 – 15+</span></span>
       <h1 class="reveal">
         <span class="line">Every cloud,</span>
-        <span class="line grad">mounted in Files.</span>
+        <span class="line grad">live in Main File Manager.</span>
       </h1>
       <p class="lead reveal">
-        Inspired by <strong>FreeDrive</strong>, FreeStorage turns every cloud account you own into a
-        <strong>native mounted volume inside your Android File Manager</strong> — Google Drive, TeraBox (1&nbsp;TB),
-        OneDrive, Dropbox, MEGA, S3, WebDAV &amp; NAS, all at once. Stream 4K movies, save from any app,
-        and update in one tap.
+        Engineered from <strong>FreeDrive</strong>, <strong>Free Storage Android v1.1.0 Turbo</strong> mounts unlimited
+        Google Drive, TeraBox (1&nbsp;TB), OneDrive, Dropbox, MEGA, S3, WebDAV &amp; NAS accounts directly inside your
+        <strong>phone's Main File Manager</strong> — with <strong>&lt;1&nbsp;ms in-RAM folder browsing</strong>,
+        <strong>4x parallel chunk streaming</strong>, and <strong>authentic original icons</strong> across all 33 connectors.
       </p>
       <div class="hero-actions reveal">
         <a class="btn primary lg" id="hero-dl-btn" href="https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest" target="_blank" rel="noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
-          <span id="hero-dl-label">Download APK for Android</span>
+          <span id="hero-dl-label">Download v1.1.0 Turbo APK</span>
         </a>
         <a class="btn ghost lg" href="#compare">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v6c0 4.2 2.9 7.2 7 8.5 4.1-1.3 7-4.3 7-8.5V6z"/><path d="m9.2 12 2 2 3.6-4"/></svg>
-          FreeDrive Architecture
+          Turbo VFS Engine
         </a>
       </div>
 
       <!-- Interactive Screen Switcher Controls -->
       <div class="screen-pills reveal" role="tablist" aria-label="Interactive Android preview">
-        <button class="sp-btn active" type="button" role="tab" aria-selected="true" data-screen="dashboard">Dashboard</button>
-        <button class="sp-btn" type="button" role="tab" aria-selected="false" data-screen="saf">System File Manager</button>
-        <button class="sp-btn" type="button" role="tab" aria-selected="false" data-screen="wizard">TeraBox &amp; OAuth</button>
-        <button class="sp-btn" type="button" role="tab" aria-selected="false" data-screen="updater">Direct OTA Update</button>
+        <button class="sp-btn active" type="button" role="tab" aria-selected="true" data-screen="dashboard">Cloud Hub</button>
+        <button class="sp-btn" type="button" role="tab" aria-selected="false" data-screen="saf">Main File Manager</button>
+        <button class="sp-btn" type="button" role="tab" aria-selected="false" data-screen="wizard">Original Connectors</button>
+        <button class="sp-btn" type="button" role="tab" aria-selected="false" data-screen="updater">1-Tap OTA Update</button>
       </div>
 
       <ul class="hero-facts reveal">
-        <li><strong>33</strong><span>one-click providers</span></li>
-        <li><strong>74+</strong><span>built-in backends</span></li>
+        <li><strong>&lt;1 ms</strong><span>VFS RAM folder cache</span></li>
+        <li><strong>33</strong><span>original brand connectors</span></li>
+        <li><strong>4x</strong><span>parallel chunk streams</span></li>
         <li><strong>∞</strong><span>simultaneous mounts</span></li>
-        <li><strong>0</strong><span>root or subscriptions</span></li>
       </ul>
     </div>
 
@@ -149,14 +149,14 @@
               <!-- Android Status Bar -->
               <div class="p-statusbar">
                 <span>9:41</span>
-                <span class="p-sb-icons">5G · SAF ● · 98%</span>
+                <span class="p-sb-icons">5G · TURBO ● · 99%</span>
               </div>
 
               <!-- App Top Bar inside Phone -->
               <div class="p-appbar">
                 <div class="p-brand">
-                  <span class="p-fmark">F<i>:</i></span>
-                  <div><strong>Free<em>Storage</em></strong><small>Direct SAF Mounts</small></div>
+                  <img src="assets/logo.png" alt="Free Storage Android" class="p-logo-img" />
+                  <div><strong>Free<em>Storage</em></strong><small>STORE MORE • WORRY LESS</small></div>
                 </div>
                 <button class="p-update-pill" type="button" data-goto-screen="updater">↻ Update</button>
               </div>
@@ -164,73 +164,79 @@
               <!-- Screen 1: Dashboard -->
               <div class="p-view active" data-view="dashboard">
                 <div class="p-stats-mini">
-                  <div><small>Mounted</small><strong class="mint">3 / 3</strong></div>
-                  <div><small>Live Speed</small><strong class="cyan">▲ 18.4 MB/s</strong></div>
+                  <div><small>Main Files</small><strong class="mint">3 Live</strong></div>
+                  <div><small>Turbo VFS</small><strong class="cyan">⚡ 42.8 MB/s</strong></div>
                 </div>
 
                 <div class="p-drive-card">
                   <div class="p-dc-head">
-                    <span class="p-badge gd">GD</span>
+                    <span class="p-badge gd" aria-label="Google Drive">
+                      <svg viewBox="0 0 24 24"><polygon points="8,4 16,4 22,14 14,14" fill="#FBBC04"/><polygon points="8,4 12,11 6,20 2,14" fill="#0F9D58"/><polygon points="10,14 22,14 18,20 6,20" fill="#4285F4"/></svg>
+                    </span>
                     <div><strong>Work Drive</strong><small>alex@gmail.com · Google Drive</small></div>
                     <span class="p-tag">SAF · G:</span>
                   </div>
                   <div class="p-bar"><span style="--w:66%"></span></div>
-                  <div class="p-dc-meta"><span>132 GB / 200 GB</span><span class="mint">● Mounted</span></div>
+                  <div class="p-dc-meta"><span>132 GB / 200 GB</span><span class="mint">● Main Files</span></div>
                   <svg class="p-spark" viewBox="0 0 120 22" preserveAspectRatio="none"><path d="M0 19 15 13 30 16 45 7 60 11 75 4 90 8 105 3 120 5"/></svg>
                 </div>
 
                 <div class="p-drive-card">
                   <div class="p-dc-head">
-                    <span class="p-badge tb">TB</span>
-                    <div><strong>TeraBox Vault</strong><small>Cookie Session · TeraBox 1 TB</small></div>
+                    <span class="p-badge tb" aria-label="TeraBox">
+                      <svg viewBox="0 0 24 24"><path d="M5 17a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.2A3.8 3.8 0 1 1 18 17z" fill="#fff"/><path d="M9 12h6M12 12v4" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/></svg>
+                    </span>
+                    <div><strong>TeraBox Vault</strong><small>TeraBox 1 TB · Instant VFS</small></div>
                     <span class="p-tag">SAF · T:</span>
                   </div>
                   <div class="p-bar"><span style="--w:34%"></span></div>
-                  <div class="p-dc-meta"><span>340 GB / 1 TB</span><span class="cyan">▲ 12.1 MB/s</span></div>
+                  <div class="p-dc-meta"><span>340 GB / 1 TB</span><span class="cyan">⚡ 28.4 MB/s</span></div>
                 </div>
 
                 <div class="p-drive-card">
                   <div class="p-dc-head">
-                    <span class="p-badge s3">S3</span>
-                    <div><strong>Media R2 Bucket</strong><small>Cloudflare R2 · Object Storage</small></div>
+                    <span class="p-badge s3" aria-label="Amazon S3">
+                      <svg viewBox="0 0 24 24"><polygon points="5,6 19,6 17,19 7,19" fill="#FF9900"/><ellipse cx="12" cy="6" rx="7" ry="2.2" fill="#FDBA74"/></svg>
+                    </span>
+                    <div><strong>Media R2 Bucket</strong><small>Cloudflare R2 · 4x Parallel</small></div>
                     <span class="p-tag">SAF · M:</span>
                   </div>
                   <div class="p-bar"><span style="--w:22%"></span></div>
-                  <div class="p-dc-meta"><span>480 GB / 2 TB</span><span class="mint">● Mounted</span></div>
+                  <div class="p-dc-meta"><span>480 GB / 2 TB</span><span class="mint">● Main Files</span></div>
                 </div>
               </div>
 
               <!-- Screen 2: Android Native System File Manager (SAF) -->
               <div class="p-view" data-view="saf">
                 <div class="saf-header">
-                  <span>☰ Android Files · Roots</span>
-                  <span class="saf-pill">DocumentsProvider</span>
+                  <span>☰ Phone Main File Manager</span>
+                  <span class="saf-pill">DocumentsProvider + FTP</span>
                 </div>
                 <div class="saf-root-item active">
-                  <span class="p-badge gd">F:</span>
-                  <div><strong>Work Drive (G:)</strong><small>alex@gmail.com · 68 GB free</small></div>
+                  <img src="assets/logo.png" alt="" class="p-logo-img" />
+                  <div><strong>Work Drive (G:)</strong><small>● Mounted · 68 GB free</small></div>
                 </div>
                 <div class="saf-root-item active">
-                  <span class="p-badge tb">F:</span>
-                  <div><strong>TeraBox Vault (T:)</strong><small>TeraBox 1 TB · 684 GB free</small></div>
+                  <img src="assets/logo.png" alt="" class="p-logo-img" />
+                  <div><strong>TeraBox Vault (T:)</strong><small>● Mounted · 684 GB free</small></div>
                 </div>
                 <div class="saf-files-box">
-                  <small class="saf-crumb">TeraBox Vault (T:) › Movies › 4K</small>
+                  <small class="saf-crumb">TeraBox Vault (T:) › Movies › 4K (&lt;1ms RAM Hit)</small>
                   <div class="saf-file"><span>🎬 Interstellar-4K-HDR.mkv</span><em>4.8 GB</em></div>
                   <div class="saf-file"><span>📁 Project-Backups-2026</span><em>Folder</em></div>
                   <div class="saf-file"><span>📄 Architecture-Notes.pdf</span><em>14 MB</em></div>
                 </div>
               </div>
 
-              <!-- Screen 3: Add Drive Wizard (TeraBox Cookie + OAuth) -->
+              <!-- Screen 3: Original Brand Connectors -->
               <div class="p-view" data-view="wizard">
-                <div class="wiz-steps"><span>1. Provider</span><span class="on">2. Sign In</span><span>3. Mount</span></div>
+                <div class="wiz-steps"><span class="on">1. 33 Connectors</span><span>2. Sign In</span><span>3. Mount</span></div>
                 <div class="wiz-box">
-                  <strong>Isolated Multi-Account Sign-In</strong>
-                  <p>Wipes cookies before &amp; after login so you can mount 3 Google Drives + 2 TeraBox 1 TB accounts at once.</p>
-                  <div class="wiz-ok">✓ Session cookie (ndus) captured!</div>
-                  <div class="wiz-ok">✓ OAuth loopback token verified!</div>
-                  <div class="wiz-cta">Connect &amp; Mount in File Manager</div>
+                  <strong>Original Vector Brand Connectors</strong>
+                  <p>Authentic icons for Google Drive, TeraBox, OneDrive, Dropbox, MEGA, Proton, S3, SMB, WebDAV &amp; 24 more — mounts in &lt;100ms!</p>
+                  <div class="wiz-ok">✓ Zero blocking wait — background VFS pre-warm</div>
+                  <div class="wiz-ok">✓ Auto-wakes on tap inside Main File Manager</div>
+                  <div class="wiz-cta">Instant Mount in File Manager</div>
                 </div>
               </div>
 
@@ -238,18 +244,18 @@
               <div class="p-view" data-view="updater">
                 <div class="wiz-box">
                   <strong>Direct In-App OTA Updater</strong>
-                  <p>Checks GitHub Releases, selects your phone's exact ABI (arm64-v8a), verifies SHA-256, and installs directly.</p>
+                  <p>Checks GitHub Releases, downloads your phone's exact ABI APK (arm64-v8a), verifies SHA-256, and upgrades in place.</p>
                   <div class="p-bar"><span style="--w:100%"></span></div>
-                  <div class="p-dc-meta"><span>FreeStorage-arm64-v8a.apk</span><span class="mint">SHA-256 OK</span></div>
-                  <div class="wiz-cta">Install Direct Update Now</div>
+                  <div class="p-dc-meta"><span>FreeStorage-1.1.0-arm64-v8a.apk</span><span class="mint">SHA-256 OK</span></div>
+                  <div class="wiz-cta">Install v1.1.0 Update Now</div>
                 </div>
               </div>
 
               <!-- Phone Bottom Nav -->
               <div class="p-bottomnav">
-                <button type="button" class="active" data-goto-screen="dashboard">Home</button>
-                <button type="button" data-goto-screen="saf">SAF Files</button>
-                <button type="button" data-goto-screen="wizard">Add</button>
+                <button type="button" class="active" data-goto-screen="dashboard">Cloud Hub</button>
+                <button type="button" data-goto-screen="saf">Main Files</button>
+                <button type="button" data-goto-screen="wizard">33 Icons</button>
                 <button type="button" data-goto-screen="updater">Update</button>
               </div>
             </div>
@@ -260,24 +266,24 @@
         <div class="holo-card holo-1" aria-hidden="true">
           <span class="holo-dot mint"></span>
           <div>
-            <strong>Direct SAF Mount</strong>
-            <small>Native in Android File Manager</small>
+            <strong>Main File Manager Mount</strong>
+            <small>System SAF + Xiaomi/Samsung FTP</small>
           </div>
         </div>
 
         <div class="holo-card holo-2" aria-hidden="true">
           <span class="holo-dot cyan"></span>
           <div>
-            <strong>32 MB VFS Chunks</strong>
-            <small>Instant 4K video seeking</small>
+            <strong>&lt;1 ms VFS RAM Cache</strong>
+            <small>4x parallel chunk streaming</small>
           </div>
         </div>
 
         <div class="holo-card holo-3" aria-hidden="true">
           <span class="holo-dot violet"></span>
           <div>
-            <strong>1-Tap Direct Update</strong>
-            <small>Built-in GitHub OTA installer</small>
+            <strong>33 Original Icons</strong>
+            <small>Every cloud connector branded</small>
           </div>
         </div>
 
@@ -291,7 +297,7 @@
 <!-- ───────────────────────────── providers ───────────────────────────── -->
 <section class="marquee-band" id="providers">
   <div class="shell">
-    <p class="eyebrow reveal">33 one-click cloud providers · 74+ rclone-extra backends bundled out of the box</p>
+    <p class="eyebrow reveal">33 original-icon cloud connectors · 74+ rclone-extra backends compiled natively</p>
   </div>
   <div class="marquee" aria-hidden="true">
     <div class="marquee-track">
@@ -305,64 +311,46 @@
 <section class="section" id="features">
   <div class="shell">
     <header class="section-head reveal">
-      <p class="eyebrow">Built for Android Mobiles</p>
-      <h2>FreeDrive's unlimited power, native on your phone</h2>
-      <p class="section-sub">Every core mechanism from FreeDrive — isolated per-drive engine supervision, VFS read-ahead caching, live RC telemetry, and multi-account sign-in — re-engineered natively for Android's Storage Access Framework.</p>
+      <p class="eyebrow">v1.1.0 Turbo Upgrade</p>
+      <h2>Instant speed, Main File Manager mounting &amp; authentic brand icons</h2>
+      <p class="section-sub">Re-architected for instantaneous folder navigation, continuous multi-stream throughput, universal OEM File Manager support, and a neon-modern Material 3 interface.</p>
     </header>
 
     <div class="cards">
       <article class="card reveal" data-tilt>
         <div class="card-icon i1"><svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h9A1.5 1.5 0 0 1 21 10v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></div>
-        <h3>Direct File Manager Mount</h3>
-        <p>Uses Android's official <code>DocumentsProvider</code> (SAF) so every mounted drive shows up directly as a real volume in your phone's Files app, Solid Explorer, Material Files, and system Open/Save dialogs — <strong>no root needed</strong>.</p>
+        <h3>Direct Main File Manager Mount</h3>
+        <p>Exposes persistent <code>DocumentsProvider</code> roots with on-demand auto-wake inside Android's System Files app, Home Screen Drive Pinning, plus a 1-Tap Local Loopback FTP Bridge for Xiaomi Mi File Manager &amp; Samsung My Files.</p>
       </article>
 
       <article class="card reveal" data-tilt>
-        <div class="card-icon i2"><svg viewBox="0 0 24 24"><path d="M4 7.5h16M4 12h16M4 16.5h10"/></svg></div>
-        <h3>Unlimited Simultaneous Drives</h3>
-        <p>Mount five cloud accounts or twenty. Every drive runs in its own supervised <code>librclone.so</code> instance with an isolated loopback VFS port, RC telemetry port, cache directory, and log.</p>
-      </article>
-
-      <article class="card reveal" data-tilt>
-        <div class="card-icon i3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 10h.01M15 10h.01M9.5 14.5c1.4 1.2 3.6 1.2 5 0"/></svg></div>
-        <h3>TeraBox 1 TB + OAuth Multi-Account</h3>
-        <p>Includes an isolated cookie-capture browser for TeraBox (wipes session traces before &amp; after capturing <code>ndus</code>) plus Custom Tab loopback OAuth so multiple Google or OneDrive accounts never collide.</p>
+        <div class="card-icon i8"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <h3>&lt;1 ms In-RAM Folder Browsing</h3>
+        <p>Queries rclone's 24-hour VFS directory cache directly via loopback WebDAV <code>PROPFIND</code> + a 60s stale-while-revalidate RAM layer so opening folders feels as fast as internal UFS flash.</p>
       </article>
 
       <article class="card reveal" data-tilt>
         <div class="card-icon i4"><svg viewBox="0 0 24 24"><polygon points="9,7 18,12 9,17"/></svg></div>
-        <h3>Instant 4K Video Seeking</h3>
-        <p>Backed by Android's <code>ProxyFileDescriptorCallback</code> + HTTP byte-range sliding windows and rclone's 32&nbsp;MB chunked VFS cache. Open a 10&nbsp;GB movie in VLC from File Manager and scrub to any timestamp immediately.</p>
+        <h3>4x Parallel Chunk Streaming</h3>
+        <p>Persistent socket <code>StreamingRangeProxyCallback</code> paired with <code>--vfs-read-chunk-streams 4</code>, <code>--multi-thread-streams 8</code>, and 128&nbsp;MB read-ahead saturates Wi-Fi 6 &amp; 5G immediately.</p>
+      </article>
+
+      <article class="card reveal" data-tilt>
+        <div class="card-icon i2"><svg viewBox="0 0 24 24"><path d="M4 7.5h16M4 12h16M4 16.5h10"/></svg></div>
+        <h3>33 Authentic Brand Icons</h3>
+        <p>Crisp vector logos rendered at 60fps for Google Drive, TeraBox, OneDrive, Dropbox, MEGA, Box, pCloud, Proton Drive, PikPak, iCloud, AWS S3, Backblaze B2, Azure, GCS, SMB, Nextcloud &amp; more.</p>
+      </article>
+
+      <article class="card reveal" data-tilt>
+        <div class="card-icon i3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 10h.01M15 10h.01M9.5 14.5c1.4 1.2 3.6 1.2 5 0"/></svg></div>
+        <h3>Instant &lt;100 ms Drive Connect</h3>
+        <p>Atomic direct <code>rclone.conf</code> writer eliminates slow validation subprocesses — as soon as OAuth or TeraBox cookie login completes, your drive mounts in the background immediately.</p>
       </article>
 
       <article class="card reveal" data-tilt>
         <div class="card-icon i5"><svg viewBox="0 0 24 24"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg></div>
         <h3>1-Tap Direct In-App Update</h3>
-        <p>Tap the <strong>Update</strong> button in the header or Settings to query GitHub Releases, download the exact ABI APK with live speed progress, verify its SHA-256 hash, and launch Android's installer directly.</p>
-      </article>
-
-      <article class="card reveal" data-tilt>
-        <div class="card-icon i6"><svg viewBox="0 0 24 24"><path d="M3 13h3.5l2.5-6 3.5 12 2.5-7 2 1H21"/></svg></div>
-        <h3>Live Telemetry &amp; Sparklines</h3>
-        <p>Throughput, in-flight file transfers, VFS cache size, storage quota, and 90-sample speed sparklines stream every two seconds straight from rclone's loopback Remote Control API.</p>
-      </article>
-
-      <article class="card reveal" data-tilt>
-        <div class="card-icon i7"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6S14 16 14.6 19"/><path d="M17 8h4M17 12h3"/></svg></div>
-        <h3>Account Identity Per Drive</h3>
-        <p>Queries <code>rclone config userinfo</code> and <code>about</code> so every drive card and SAF File Manager volume displays the exact signed-in email address and remaining storage quota.</p>
-      </article>
-
-      <article class="card reveal" data-tilt>
-        <div class="card-icon i8"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
-        <h3>Mobile Data &amp; Battery Smart</h3>
-        <p>Foreground mount service keeps streams alive while the screen is off, Low-Bandwidth Mode caps mounts at 3&nbsp;MB/s on 4G/5G, and Idle Auto-Unmount disconnects inactive drives after 15, 30 or 60 minutes.</p>
-      </article>
-
-      <article class="card reveal" data-tilt>
-        <div class="card-icon i9"><svg viewBox="0 0 24 24"><path d="M12 3.5 5 6v6c0 4.2 2.9 7.2 7 8.5 4.1-1.3 7-4.3 7-8.5V6z"/><path d="m9.2 12 2 2 3.6-4"/></svg></div>
-        <h3>100% Local &amp; Private</h3>
-        <p>Loopback endpoints bind strictly to <code>127.0.0.1</code> with random 192-bit per-launch credentials, <code>rclone.conf</code> stays inside Android's private <code>0600</code> app sandbox, and logs redact all tokens &amp; cookies.</p>
+        <p>Tap <strong>Update</strong> in the header or Settings to download the latest signed GitHub Release APK with SHA-256 verification and upgrade seamlessly in place.</p>
       </article>
     </div>
   </div>
@@ -373,25 +361,25 @@
   <div class="shell">
     <header class="section-head reveal">
       <p class="eyebrow">Three Steps on Android</p>
-      <h2>From APK to native File Manager volume</h2>
-      <p class="section-sub">No Termux, no ADB commands, no root permissions. Everything is bundled inside one clean Material 3 Android app.</p>
+      <h2>From APK to your phone's Main File Manager</h2>
+      <p class="section-sub">Works on Pixel, Samsung, Xiaomi/POCO, Realme, OnePlus, Oppo, Vivo, Nothing &amp; Motorola — zero root required.</p>
     </header>
 
     <ol class="steps">
       <li class="step reveal">
         <span class="step-num">01</span>
-        <h3>Install the signed APK</h3>
-        <p>Download <code>FreeStorage-1.0.0-arm64-v8a.apk</code> from GitHub Releases. Future updates happen right inside the app with one tap on the <strong>Update</strong> button.</p>
+        <h3>Install or 1-Tap Update to v1.1.0</h3>
+        <p>Install <code>FreeStorage-1.1.0-arm64-v8a.apk</code> (or tap <strong>Update</strong> inside v1.0.0 to upgrade directly).</p>
       </li>
       <li class="step reveal">
         <span class="step-num">02</span>
-        <h3>Connect your cloud accounts</h3>
-        <p>Tap <strong>+ Add</strong>, choose from 33 providers (Google Drive, TeraBox 1&nbsp;TB, OneDrive, S3, WebDAV, SMB…), sign in, and pick a drive tag like <code>G:</code> or <code>T:</code>.</p>
+        <h3>Tap any Cloud Icon on the Hub</h3>
+        <p>Use the Quick-Connect Cloud Dock to sign into Google Drive, TeraBox 1&nbsp;TB, OneDrive, MEGA, S3, or SMB in seconds.</p>
       </li>
       <li class="step reveal">
         <span class="step-num">03</span>
-        <h3>Open Android's File Manager</h3>
-        <p>Tap <strong>File Manager</strong> on any card (or open your phone's Files app <code>☰</code> sidebar). Browse, copy, save, search, and stream cloud files just like internal storage.</p>
+        <h3>Open in Main File Manager</h3>
+        <p>Tap <strong>Open Main File Manager</strong> (or pin the drive to your Home Screen / enable <strong>OEM FTP Bridge</strong> for Mi &amp; Samsung File Managers).</p>
       </li>
     </ol>
   </div>
@@ -401,10 +389,10 @@
 <section class="section" id="compare">
   <div class="shell compare-wrap">
     <div class="compare-copy reveal">
-      <p class="eyebrow">FreeDrive Blueprint → Android Native</p>
-      <h2>Same unlimited architecture, crafted for mobile OS primitives</h2>
+      <p class="eyebrow">FreeDrive Blueprint → Android Turbo</p>
+      <h2>Desktop-grade VFS mounting, native on mobile</h2>
       <p class="section-sub">
-        Where <a href="https://github.com/Analoggeek/FreeDrive" target="_blank" rel="noreferrer" class="inline-link">FreeDrive</a> pairs <code>rclone</code> with Windows <code>WinFsp</code> drive letters and a system tray icon, <strong>FreeStorage</strong> pairs native Android <code>librclone.so</code> (<code>rclone-extra v1.76.0</code>) with Android's kernel-backed <code>DocumentsProvider</code> + <code>ProxyFileDescriptor</code> and a Foreground Mount Service.
+        Where <a href="https://github.com/Analoggeek/FreeDrive" target="_blank" rel="noreferrer" class="inline-link">FreeDrive</a> pairs <code>rclone</code> with Windows <code>WinFsp</code> drive letters, <strong>Free Storage Android v1.1.0</strong> pairs native <code>librclone.so</code> (<code>rclone-extra v1.76.0</code>) with Android's <code>DocumentsProvider</code>, persistent byte-range proxy descriptors, and loopback OEM FTP bridging.
       </p>
       <a class="btn ghost" href="https://github.com/Analoggeek/FreeDrive" target="_blank" rel="noreferrer">Explore FreeDrive for Windows</a>
     </div>
@@ -413,17 +401,13 @@
       <div class="ct-row ct-head" role="row">
         <span role="columnheader">Layer</span>
         <span role="columnheader">FreeDrive (Windows)</span>
-        <span class="us" role="columnheader">FreeStorage (Android)</span>
+        <span class="us" role="columnheader">FreeStorage v1.1 (Android)</span>
       </div>
-      <div class="ct-row" role="row"><span role="cell">OS File Manager Mount</span><span role="cell" data-label="FreeDrive">WinFsp Drive Letters (G:, T:)</span><span class="us" role="cell" data-label="FreeStorage">Native SAF DocumentsProvider Roots</span></div>
-      <div class="ct-row" role="row"><span role="cell">Storage Engine</span><span role="cell" data-label="FreeDrive">rclone.exe + Extra Pack</span><span class="us" role="cell" data-label="FreeStorage">Bundled librclone.so (74+ backends built-in)</span></div>
-      <div class="ct-row" role="row"><span role="cell">Simultaneous Drives</span><span role="cell" data-label="FreeDrive">Unlimited processes</span><span class="us" role="cell" data-label="FreeStorage">Unlimited isolated VFS + RC processes</span></div>
-      <div class="ct-row" role="row"><span role="cell">Random-Access Streaming</span><span role="cell" data-label="FreeDrive">WinFsp + 32 MB VFS cache</span><span class="us" role="cell" data-label="FreeStorage">StorageManager ProxyFileDescriptor + 32 MB VFS</span></div>
-      <div class="ct-row" role="row"><span role="cell">TeraBox 1 TB Login</span><span role="cell" data-label="FreeDrive">Edge DevTools cookie capture</span><span class="us" role="cell" data-label="FreeStorage">Isolated WebView auto-ndus cookie capture</span></div>
-      <div class="ct-row" role="row"><span role="cell">OAuth Multi-Account</span><span role="cell" data-label="FreeDrive">Fresh browser profile</span><span class="us" role="cell" data-label="FreeStorage">Custom Tabs + rclone loopback authorize</span></div>
-      <div class="ct-row" role="row"><span role="cell">Background Persistence</span><span role="cell" data-label="FreeDrive">Windows System Tray + HKCU Run</span><span class="us" role="cell" data-label="FreeStorage">Foreground DataSync Service + BootReceiver</span></div>
-      <div class="ct-row" role="row"><span role="cell">App Updates</span><span role="cell" data-label="FreeDrive">Re-run Setup.exe</span><span class="us" role="cell" data-label="FreeStorage">1-Tap In-App OTA Updater + SHA-256 verify</span></div>
-      <div class="ct-row" role="row"><span role="cell">UI &amp; Themes</span><span role="cell" data-label="FreeDrive">Dark/Light + 4 Accents</span><span class="us" role="cell" data-label="FreeStorage">Jetpack Compose M3 + Dark/Light + 4 Accents</span></div>
+      <div class="ct-row" role="row"><span role="cell">OS File Manager Mount</span><span role="cell" data-label="FreeDrive">WinFsp Drive Letters (G:, T:)</span><span class="us" role="cell" data-label="FreeStorage">System SAF Roots + OEM Loopback FTP Bridge</span></div>
+      <div class="ct-row" role="row"><span role="cell">Folder Listing Latency</span><span role="cell" data-label="FreeDrive">WinFsp Dir Cache</span><span class="us" role="cell" data-label="FreeStorage">&lt;1 ms WebDAV PROPFIND + 60s SWR RAM Cache</span></div>
+      <div class="ct-row" role="row"><span role="cell">Streaming Engine</span><span role="cell" data-label="FreeDrive">32 MB VFS cache</span><span class="us" role="cell" data-label="FreeStorage">4x Parallel VFS Streams + Persistent Proxy Socket</span></div>
+      <div class="ct-row" role="row"><span role="cell">Connector Branding</span><span role="cell" data-label="FreeDrive">33 Providers</span><span class="us" role="cell" data-label="FreeStorage">33 Vector Brand Icons + Quick-Connect Dock</span></div>
+      <div class="ct-row" role="row"><span role="cell">App Updates</span><span role="cell" data-label="FreeDrive">Setup.exe</span><span class="us" role="cell" data-label="FreeStorage">1-Tap Direct OTA APK Updater + SHA-256</span></div>
     </div>
   </div>
 </section>
@@ -432,36 +416,34 @@
 <section class="section alt">
   <div class="shell perf">
     <div class="perf-copy reveal">
-      <p class="eyebrow">Engine Room</p>
-      <h2>Two-signal readiness &amp; zero-root VFS streaming</h2>
-      <p class="section-sub">Every mounted drive launches a dedicated loopback VFS daemon tuned for mobile streaming and Android SAF file descriptors — verified on both control and data planes before appearing in File Manager.</p>
+      <p class="eyebrow">Turbo Engine Room</p>
+      <h2>Zero throttling, parallel chunks &amp; instant auto-wake</h2>
+      <p class="section-sub">Every drive runs a dedicated high-throughput loopback VFS daemon pre-warmed in RAM so opening folders and scrubbing 4K video feels local.</p>
       <ul class="ticks">
-        <li>Full VFS cache with per-drive GB ceiling &amp; automatic age eviction</li>
-        <li>32 MB read chunks (up to 2 GB) + 64 MB read-ahead + 512 KB SAF window</li>
-        <li>5-second write-back staging with 6 parallel upload transfers</li>
-        <li>Two-signal readiness: RC <code>/rc/noop</code> + authenticated VFS probe</li>
-        <li>Signed PKCS#12 continuity so in-app updates install cleanly in place</li>
+        <li>24h VFS directory cache + automatic background <code>vfs/refresh</code> pre-warm</li>
+        <li>4 parallel chunk streams + 8 multi-thread streams + 128 MB read-ahead</li>
+        <li>Persistent socket <code>StreamingRangeProxyCallback</code> with zero chunk teardown</li>
+        <li>40 ms readiness polling + on-demand cold auto-mount directly from File Manager</li>
+        <li>Custom Neon Matrix theme &amp; brand emblem across launcher, SAF roots &amp; UI</li>
       </ul>
     </div>
 
     <div class="code-card reveal" data-tilt>
       <div class="code-top">
         <span class="traffic"><i></i><i></i><i></i></span>
-        <span>MountManager.kt · per-drive Android VFS + SAF bridge</span>
+        <span>MountManager.kt · Turbo Parallel VFS + SAF Auto-Wake</span>
       </div>
-      <pre><code><span class="c"># isolated native VFS + RC process per mounted Android drive</span>
+      <pre><code><span class="c"># v1.1.0 Turbo per-drive native VFS daemon</span>
 librclone.so serve webdav <span class="k">fs_d8a2:</span> \
   <span class="f">--addr</span> <span class="v">127.0.0.1:48512</span> \
-  <span class="f">--rc</span> <span class="f">--rc-addr</span> <span class="v">127.0.0.1:47904</span> \
-  <span class="f">--vfs-cache-mode</span> full \
-  <span class="f">--vfs-cache-max-size</span> 8G \
-  <span class="f">--vfs-read-chunk-size</span> 32M \
-  <span class="f">--vfs-read-ahead</span> 64M \
-  <span class="f">--vfs-write-back</span> 5s \
-  <span class="f">--transfers</span> 6 <span class="f">--checkers</span> 12
+  <span class="f">--vfs-cache-mode</span> full <span class="f">--vfs-fast-fingerprint</span> \
+  <span class="f">--dir-cache-time</span> 24h \
+  <span class="f">--vfs-read-chunk-size</span> 8M <span class="f">--vfs-read-chunk-streams</span> 4 \
+  <span class="f">--vfs-read-ahead</span> 128M <span class="f">--multi-thread-streams</span> 8 \
+  <span class="f">--transfers</span> 12 <span class="f">--checkers</span> 24
 
-<span class="c"># instant notification to Android's System File Manager</span>
-DocumentsContract.buildRootsUri(<span class="s">"io.analoggeek.freestorage.documents"</span>)</code></pre>
+<span class="c"># &lt;1ms RAM directory listing via loopback PROPFIND</span>
+PROPFIND http://127.0.0.1:48512/ Depth: 1</code></pre>
     </div>
   </div>
 </section>
@@ -469,10 +451,10 @@ DocumentsContract.buildRootsUri(<span class="s">"io.analoggeek.freestorage.docum
 <!-- ───────────────────────────── stat band ──────────────────────────── -->
 <section class="statband">
   <div class="shell statband-inner">
-    <div class="stat"><strong data-count="33">33</strong><span>one-click providers</span></div>
+    <div class="stat"><strong data-count="33">33</strong><span>original connector icons</span></div>
     <div class="stat"><strong data-count="74">74</strong><span>built-in cloud backends</span></div>
-    <div class="stat"><strong>∞</strong><span>simultaneous SAF drives</span></div>
-    <div class="stat"><strong data-count="1">1</strong><span>tap in-app OTA update</span></div>
+    <div class="stat"><strong data-count="4">4</strong><span>parallel VFS streams</span></div>
+    <div class="stat"><strong data-count="1">1</strong><span>tap OTA self-update</span></div>
   </div>
 </section>
 
@@ -486,28 +468,16 @@ DocumentsContract.buildRootsUri(<span class="s">"io.analoggeek.freestorage.docum
 
     <div class="faq reveal">
       <details>
-        <summary>Does FreeStorage require root access on Android?<span class="chev" aria-hidden="true"></span></summary>
-        <p>No root is needed! FreeStorage uses Android's official Storage Access Framework (<code>DocumentsProvider</code>) combined with <code>StorageManager.openProxyFileDescriptor</code>, which works natively on every unrooted phone running Android 8.0 through Android 15+.</p>
+        <summary>How do I open my mounted cloud drive inside my phone's Main File Manager?<span class="chev" aria-hidden="true"></span></summary>
+        <p>Tap <strong>Open Main File Manager</strong> on any card to jump directly into Android's System <code>Files</code> app at your mounted cloud root! You can also tap <code>⋮ → Pin Drive to Home Screen</code> for 1-tap access, or tap <strong>Mi/Samsung FTP</strong> if your OEM File Manager (Xiaomi, Samsung, Vivo, Oppo) uses a Remote/FTP tab.</p>
       </details>
       <details>
-        <summary>How do mounted drives show up in my File Manager?<span class="chev" aria-hidden="true"></span></summary>
-        <p>As soon as you tap <strong>Mount Drive</strong>, FreeStorage notifies Android's system <code>DocumentsUI</code>. Open your phone's <strong>Files</strong> app (or tap the <strong>File Manager</strong> button right on the drive card) and your cloud drives appear in the <code>☰</code> storage sidebar with real capacity bars.</p>
+        <summary>Why is v1.1.0 so much faster than v1.0.0?<span class="chev" aria-hidden="true"></span></summary>
+        <p>v1.0.0 queried cloud APIs via uncached <code>operations/list</code> and throttled requests with <code>--tpslimit 12</code>. v1.1.0 removes all throttling, reads directory listings straight from rclone's 24h in-RAM VFS cache via loopback <code>PROPFIND</code> in &lt;1&nbsp;ms, streams files over persistent sockets, and uses 4x parallel chunk downloads.</p>
       </details>
       <details>
-        <summary>How does the Direct Update button inside the app work?<span class="chev" aria-hidden="true"></span></summary>
-        <p>Tap <strong>Update</strong> in the top bar or Settings. FreeStorage checks <code>Analoggeek/FreeStorageAndroid-</code> GitHub Releases, picks the APK matching your phone's CPU architecture (e.g. <code>arm64-v8a</code>), streams the download with live progress, verifies its SHA-256 hash, and opens Android's native Package Installer to upgrade in place.</p>
-      </details>
-      <details>
-        <summary>How does TeraBox (1 TB) sign-in work on mobile?<span class="chev" aria-hidden="true"></span></summary>
-        <p>FreeStorage opens an isolated sign-in WebView with wiped cookies. You sign into TeraBox directly on TeraBox's page; once the <code>ndus</code> session cookie appears, FreeStorage captures it automatically and deletes all temporary WebView data. Your password never enters FreeStorage.</p>
-      </details>
-      <details>
-        <summary>Can I play large MKV / MP4 movies without downloading the whole file?<span class="chev" aria-hidden="true"></span></summary>
-        <p>Yes. When VLC, MX Player, or your gallery opens a file from a mounted FreeStorage SAF drive, reads are served through byte-range requests backed by a 32 MB chunked VFS cache and 64 MB read-ahead — so playback starts right away and timeline scrubbing is instant.</p>
-      </details>
-      <details>
-        <summary>Where are my cloud tokens and credentials stored?<span class="chev" aria-hidden="true"></span></summary>
-        <p>Inside Android's private sandboxed app directory (<code>/data/data/io.analoggeek.freestorage/files/freestorage/rclone.conf</code>) with <code>0600</code> owner-only permissions and obscured secrets. There is zero telemetry and no external FreeStorage server.</p>
+        <summary>Can I update directly from v1.0.0 inside the app?<span class="chev" aria-hidden="true"></span></summary>
+        <p>Yes! Both releases are signed with the same keystore. Open FreeStorage, tap <strong>Update</strong> in the top bar, and v1.1.0 downloads, verifies SHA-256, and installs directly over v1.0.0 while keeping all your connected drives.</p>
       </details>
     </div>
   </div>
@@ -516,16 +486,16 @@ DocumentsContract.buildRootsUri(<span class="s">"io.analoggeek.freestorage.docum
 <!-- ────────────────────────────── download ──────────────────────────── -->
 <section class="download" id="download">
   <div class="shell download-card reveal">
-    <img src="assets/logo.svg" alt="" width="76" height="76" class="dl-logo" />
-    <h2>FreeStorage for Android</h2>
-    <p>Android 8.0 – 15+ · No Root · Direct SAF Mount · Built-In Direct Updater · MIT Open Source.</p>
+    <img src="assets/logo.png" alt="Free Storage Android Logo" width="92" height="92" class="dl-logo" />
+    <h2>Free Storage Android</h2>
+    <p>STORE MORE • WORRY LESS · v1.1.0 Turbo · Main File Manager Mount · 33 Brand Icons · MIT Open Source.</p>
 
     <div class="dl-actions">
-      <a class="btn primary lg" id="dl-arm64" href="https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest/download/FreeStorage-1.0.0-arm64-v8a.apk" target="_blank" rel="noreferrer">
+      <a class="btn primary lg" id="dl-arm64" href="https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest/download/FreeStorage-1.1.0-arm64-v8a.apk" target="_blank" rel="noreferrer">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
-        <span id="dl-arm64-label">FreeStorage-1.0.0-arm64-v8a.apk</span>
+        <span id="dl-arm64-label">FreeStorage-1.1.0-arm64-v8a.apk</span>
       </a>
-      <a class="btn ghost lg" id="dl-universal" href="https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest/download/FreeStorage-1.0.0-universal.apk" target="_blank" rel="noreferrer">
+      <a class="btn ghost lg" id="dl-universal" href="https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest/download/FreeStorage-1.1.0-universal.apk" target="_blank" rel="noreferrer">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6M12 9v6"/></svg>
         Universal APK
       </a>
@@ -536,11 +506,11 @@ DocumentsContract.buildRootsUri(<span class="s">"io.analoggeek.freestorage.docum
     </div>
 
     <div class="dl-meta">
-      <div><dt>Version</dt><dd id="meta-version">1.0.0</dd></div>
+      <div><dt>Version</dt><dd id="meta-version">1.1.0</dd></div>
       <div><dt>Android</dt><dd>8.0 – 15+</dd></div>
-      <div><dt>Mount API</dt><dd>Native SAF</dd></div>
-      <div><dt>Engine</dt><dd>rclone-extra 1.76</dd></div>
-      <div><dt>Updater</dt><dd>In-App OTA</dd></div>
+      <div><dt>Mount API</dt><dd>SAF + FTP</dd></div>
+      <div><dt>Speed</dt><dd>Turbo 4x VFS</dd></div>
+      <div><dt>Icons</dt><dd>33 Original</dd></div>
       <div><dt>Licence</dt><dd>MIT</dd></div>
     </div>
 
@@ -558,9 +528,9 @@ DocumentsContract.buildRootsUri(<span class="s">"io.analoggeek.freestorage.docum
 <footer class="foot">
   <div class="shell foot-inner">
     <div class="foot-brand">
-      <img src="assets/logo.svg" alt="" width="28" height="28" />
+      <img src="assets/logo.png" alt="Free Storage Android" width="32" height="32" />
       <span>Free<em>Storage</em></span>
-      <small>Unlimited cloud drives mounted natively in Android File Manager.</small>
+      <small>Store More • Worry Less — Unlimited cloud drives in your Android File Manager.</small>
     </div>
     <nav class="foot-links" aria-label="Footer">
       <a href="https://github.com/Analoggeek/FreeStorageAndroid-" target="_blank" rel="noreferrer">GitHub</a>

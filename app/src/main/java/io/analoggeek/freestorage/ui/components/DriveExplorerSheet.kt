@@ -2,6 +2,7 @@ package io.analoggeek.freestorage.ui.components
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -61,11 +62,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.core.content.FileProvider
 import io.analoggeek.freestorage.AppContainer
 import io.analoggeek.freestorage.model.CloudFileEntry
 import io.analoggeek.freestorage.model.DriveConfig
 import io.analoggeek.freestorage.model.Formatters
+import io.analoggeek.freestorage.model.SafDocId
 import io.analoggeek.freestorage.saf.FileManagerLauncher
 import io.analoggeek.freestorage.saf.FreeStorageDocumentsProvider
 import io.analoggeek.freestorage.ui.theme.LocalFreeStoragePalette
@@ -75,7 +76,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
-import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 
@@ -101,16 +101,20 @@ fun DriveExplorerDialog(
         loading = true
         errorText = null
         scope.launch {
-            val ports = container.mounts.activeRuntimePorts(drive.id)
+            val ports = withContext(Dispatchers.IO) {
+                container.mounts.ensureMountedBlocking(drive.id)
+            }
             if (ports == null) {
                 withContext(Dispatchers.Main) {
                     loading = false
-                    errorText = "Drive is not currently mounted."
+                    errorText = "Drive could not be mounted."
                 }
                 return@launch
             }
             val fetched = withContext(Dispatchers.IO) {
-                container.engine.listRemoteDirBlocking(
+                container.engine.listVfsDirFastBlocking(
+                    davPort = ports.second,
+                    davAuthHeader = container.mounts.davAuthHeader,
                     rcPort = ports.first,
                     remoteSpec = "${drive.remoteName}:",
                     relativePath = path,
@@ -137,7 +141,7 @@ fun DriveExplorerDialog(
     ) { pickedUri: Uri? ->
         if (pickedUri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val ports = container.mounts.activeRuntimePorts(drive.id) ?: return@launch
+            val ports = withContext(Dispatchers.IO) { container.mounts.ensureMountedBlocking(drive.id) } ?: return@launch
             busyLabel = "Uploading file…"
             try {
                 withContext(Dispatchers.IO) {
@@ -150,7 +154,7 @@ fun DriveExplorerDialog(
                     }
                     val tmp = File(container.store.safStageDir, "up_${System.nanoTime()}_$fileName")
                     context.contentResolver.openInputStream(pickedUri)?.use { input ->
-                        FileOutputStream(tmp).use { out -> input.copyTo(out) }
+                        FileOutputStream(tmp).use { out -> input.copyTo(out, 128 * 1024) }
                     }
                     val targetRel = if (currentPath.isEmpty()) fileName else "$currentPath/$fileName"
                     val encoded = targetRel.split('/').filter { it.isNotEmpty() }.joinToString("/") { Uri.encode(it) }
@@ -163,6 +167,7 @@ fun DriveExplorerDialog(
                         if (!resp.isSuccessful) throw IllegalStateException("Upload failed (HTTP ${resp.code})")
                     }
                     tmp.delete()
+                    FreeStorageDocumentsProvider.invalidateDriveCaches(drive.id)
                     FreeStorageDocumentsProvider.notifyRootsChanged(context)
                 }
                 busyLabel = null
@@ -195,15 +200,18 @@ fun DriveExplorerDialog(
                             showMkdirDialog = false
                             newFolderName = ""
                             scope.launch {
-                                val ports = container.mounts.activeRuntimePorts(drive.id) ?: return@launch
+                                val ports = withContext(Dispatchers.IO) { container.mounts.ensureMountedBlocking(drive.id) } ?: return@launch
                                 busyLabel = "Creating folder…"
                                 val rel = if (currentPath.isEmpty()) clean else "$currentPath/$clean"
                                 withContext(Dispatchers.IO) {
-                                    container.engine.rcLongBlocking(
-                                        ports.first,
-                                        "operations/mkdir",
-                                        JSONObject().put("fs", "${drive.remoteName}:").put("remote", rel)
-                                    )
+                                    val encoded = rel.split('/').filter { it.isNotEmpty() }.joinToString("/") { Uri.encode(it) }
+                                    val mkReq = Request.Builder()
+                                        .url("http://127.0.0.1:${ports.second}/$encoded/")
+                                        .method("MKCOL", null)
+                                        .header("Authorization", container.mounts.davAuthHeader)
+                                        .build()
+                                    runCatching { container.engine.httpClient.newCall(mkReq).execute().close() }
+                                    FreeStorageDocumentsProvider.invalidateDriveCaches(drive.id)
                                 }
                                 busyLabel = null
                                 loadDir(currentPath)
@@ -237,7 +245,8 @@ fun DriveExplorerDialog(
                         .fillMaxWidth()
                         .background(palette.bgElevated)
                         .padding(horizontal = 8.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     IconButton(
                         onClick = {
@@ -251,6 +260,8 @@ fun DriveExplorerDialog(
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = palette.textPrimary)
                     }
+
+                    ProviderBrandIcon(providerId = drive.providerId, size = 34.dp)
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -278,7 +289,6 @@ fun DriveExplorerDialog(
                     }
                 }
 
-                // Action toolbar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -294,7 +304,7 @@ fun DriveExplorerDialog(
                     ) {
                         Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(5.dp))
-                        Text("System Files", fontSize = 12.sp)
+                        Text("Main File Manager", fontSize = 12.sp)
                     }
 
                     if (!drive.readOnly) {
@@ -369,53 +379,31 @@ fun DriveExplorerDialog(
                                 Surface(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .clip(RoundedCornerShape(16.dp))
                                         .clickable {
                                             if (item.isDir) {
                                                 currentPath = itemRel
                                             } else {
-                                                scope.launch {
-                                                    val ports = container.mounts.activeRuntimePorts(drive.id)
-                                                        ?: return@launch
-                                                    busyLabel = "Opening ${item.name}…"
-                                                    try {
-                                                        val outFile = withContext(Dispatchers.IO) {
-                                                            val expDir = File(context.cacheDir, "exports").apply { mkdirs() }
-                                                            val dst = File(expDir, item.name)
-                                                            val encoded = itemRel.split('/').filter { it.isNotEmpty() }
-                                                                .joinToString("/") { Uri.encode(it) }
-                                                            val req = Request.Builder()
-                                                                .url("http://127.0.0.1:${ports.second}/$encoded")
-                                                                .header("Authorization", container.mounts.davAuthHeader)
-                                                                .get()
-                                                                .build()
-                                                            container.engine.httpClient.newCall(req).execute().use { resp ->
-                                                                if (!resp.isSuccessful) throw IllegalStateException("HTTP ${resp.code}")
-                                                                FileOutputStream(dst).use { out ->
-                                                                    resp.body?.byteStream()?.copyTo(out)
-                                                                }
-                                                            }
-                                                            dst
-                                                        }
-                                                        busyLabel = null
-                                                        val uri = FileProvider.getUriForFile(
-                                                            context,
-                                                            "${context.packageName}.fileprovider",
-                                                            outFile
-                                                        )
-                                                        val viewIntent = Intent(Intent.ACTION_VIEW).apply {
-                                                            setDataAndType(uri, item.mimeType.ifBlank { "*/*" })
-                                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                                        }
-                                                        context.startActivity(Intent.createChooser(viewIntent, item.name))
-                                                    } catch (e: Exception) {
-                                                        busyLabel = null
-                                                        Toast.makeText(context, "Could not open file: ${e.message}", Toast.LENGTH_LONG).show()
-                                                    }
+                                                // Instant zero-download SAF URI streaming!
+                                                val docUri = DocumentsContract.buildDocumentUri(
+                                                    FreeStorageDocumentsProvider.AUTHORITY,
+                                                    SafDocId.build(drive.id, itemRel)
+                                                )
+                                                val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                                                    setDataAndType(docUri, item.mimeType.ifBlank { "*/*" })
+                                                    addFlags(
+                                                        Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                                            Intent.FLAG_ACTIVITY_NEW_TASK
+                                                    )
+                                                }
+                                                runCatching {
+                                                    context.startActivity(Intent.createChooser(viewIntent, item.name))
+                                                }.onFailure { err ->
+                                                    Toast.makeText(context, "No app found: ${err.message}", Toast.LENGTH_SHORT).show()
                                                 }
                                             }
                                         },
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(16.dp),
                                     color = palette.card,
                                     border = BorderStroke(1.dp, palette.border)
                                 ) {
@@ -442,8 +430,8 @@ fun DriveExplorerDialog(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
-                                                text = if (item.isDir) "Folder" else Formatters.bytes(item.size),
-                                                fontSize = 12.sp,
+                                                text = if (item.isDir) "Folder · Instant VFS" else "${Formatters.bytes(item.size)} · Instant Stream",
+                                                fontSize = 11.8.sp,
                                                 color = palette.textMuted
                                             )
                                         }
@@ -451,8 +439,9 @@ fun DriveExplorerDialog(
                                             IconButton(
                                                 onClick = {
                                                     scope.launch {
-                                                        val ports = container.mounts.activeRuntimePorts(drive.id)
-                                                            ?: return@launch
+                                                        val ports = withContext(Dispatchers.IO) {
+                                                            container.mounts.ensureMountedBlocking(drive.id)
+                                                        } ?: return@launch
                                                         busyLabel = "Deleting ${item.name}…"
                                                         withContext(Dispatchers.IO) {
                                                             val encoded = itemRel.split('/').filter { it.isNotEmpty() }
@@ -465,6 +454,7 @@ fun DriveExplorerDialog(
                                                             runCatching {
                                                                 container.engine.httpClient.newCall(req).execute().close()
                                                             }
+                                                            FreeStorageDocumentsProvider.invalidateDriveCaches(drive.id)
                                                         }
                                                         busyLabel = null
                                                         loadDir(currentPath)

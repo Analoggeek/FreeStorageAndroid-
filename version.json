@@ -1,9 +1,9 @@
 {
   "name": "FreeStorage",
   "packageId": "io.analoggeek.freestorage",
-  "version": "1.0.0",
-  "versionCode": 100,
-  "engine": "rclone-extra v1.76.0",
+  "version": "1.1.0",
+  "versionCode": 110,
+  "engine": "rclone-extra v1.76.0 (Turbo 4x Parallel VFS)",
   "minSdk": 26,
   "targetSdk": 35
 }

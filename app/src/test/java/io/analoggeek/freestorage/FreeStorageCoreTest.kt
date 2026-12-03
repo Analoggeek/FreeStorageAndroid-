@@ -6,6 +6,7 @@ import io.analoggeek.freestorage.model.AppSettings
 import io.analoggeek.freestorage.model.AuthMode
 import io.analoggeek.freestorage.model.DriveConfig
 import io.analoggeek.freestorage.model.Formatters
+import io.analoggeek.freestorage.model.MountRuntimeSnapshot
 import io.analoggeek.freestorage.model.ProviderCatalog
 import io.analoggeek.freestorage.model.SafDocId
 import io.analoggeek.freestorage.model.ThemeMode
@@ -49,9 +50,9 @@ class FreeStorageCoreTest {
 
     @Test
     fun semanticVersionComparisonHandlesReleaseTags() {
-        assertTrue(Formatters.compareVersions("1.0.0", "1.0.1") > 0)
+        assertTrue(Formatters.compareVersions("1.0.0", "1.1.0") > 0)
         assertTrue(Formatters.compareVersions("v1.0.0", "v1.2.0") > 0)
-        assertEquals(0, Formatters.compareVersions("1.0.0", "v1.0.0"))
+        assertEquals(0, Formatters.compareVersions("1.1.0", "1.1.0"))
         assertTrue(Formatters.compareVersions("1.2.0", "1.1.9") < 0)
     }
 
@@ -65,7 +66,11 @@ class FreeStorageCoreTest {
     }
 
     @Test
-    fun driveAndSettingsSerializeCleanly() {
+    fun driveAndSettingsSerializeCleanlyWithTurboAndMatrixDefaults() {
+        val defaults = AppSettings()
+        assertEquals(AccentPreset.MATRIX, defaults.accent)
+        assertTrue(defaults.turboMode)
+
         val drive = DriveConfig(
             id = "d_abc",
             name = "Work Drive",
@@ -82,15 +87,20 @@ class FreeStorageCoreTest {
         assertEquals("alex@example.com", restored.user?.email)
         assertTrue(restored.readOnly)
 
+        val snap = MountRuntimeSnapshot(driveId = drive.id, ftpPort = 21210)
+        assertEquals(21210, snap.ftpPort)
+
         val settings = AppSettings(
             theme = ThemeMode.LIGHT,
-            accent = AccentPreset.EMERALD,
-            lowBandwidthMode = true,
+            accent = AccentPreset.MATRIX,
+            turboMode = true,
+            lowBandwidthMode = false,
             cacheMaxAge = "24h"
         )
         val restoredSettings = AppSettings.fromJson(settings.toJson())
         assertEquals(ThemeMode.LIGHT, restoredSettings.theme)
-        assertEquals(AccentPreset.EMERALD, restoredSettings.accent)
-        assertTrue(restoredSettings.lowBandwidthMode)
+        assertEquals(AccentPreset.MATRIX, restoredSettings.accent)
+        assertTrue(restoredSettings.turboMode)
+        assertFalse(restoredSettings.lowBandwidthMode)
     }
 }

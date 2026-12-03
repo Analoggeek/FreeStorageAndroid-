@@ -5,24 +5,24 @@
    ========================================================================== */
 
 :root {
-  --bg: #05060d;
-  --bg-soft: #090b18;
-  --ink: #f2f4ff;
-  --ink-dim: #a7aec8;
-  --ink-faint: #6f7794;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.17);
+  --bg: #040906;
+  --bg-soft: #08120c;
+  --ink: #f3faf5;
+  --ink-dim: #a7c4b2;
+  --ink-faint: #6b8a78;
+  --line: rgba(74, 222, 128, 0.14);
+  --line-strong: rgba(74, 222, 128, 0.30);
   --surface: rgba(255, 255, 255, 0.048);
-  --surface-2: rgba(255, 255, 255, 0.08);
+  --surface-2: rgba(74, 222, 128, 0.10);
 
-  --violet: #8b5cf6;
-  --indigo: #6366f1;
-  --cyan: #22d3ee;
-  --mint: #34d399;
-  --rose: #f472b6;
+  --violet: #22c55e;
+  --indigo: #16a34a;
+  --cyan: #a3e635;
+  --mint: #4ade80;
+  --rose: #38bdf8;
   --amber: #fbbf24;
 
-  --grad: linear-gradient(115deg, #c4b5fd 0%, #8b5cf6 34%, #38bdf8 70%, #34d399 100%);
+  --grad: linear-gradient(115deg, #bbf7d0 0%, #4ade80 35%, #22c55e 68%, #a3e635 100%);
   --shell: 1240px;
   --pad: clamp(16px, 4vw, 44px);
   --radius: 22px;
@@ -1268,3 +1268,32 @@ html.is-hidden .holo-card,
 html.is-hidden .ring,
 html.is-hidden .marquee-track,
 html.is-hidden .stage-floor { animation-play-state: paused; }
+
+.brand img,
+.foot-brand img {
+  border-radius: 10px;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.35);
+  object-fit: cover;
+}
+
+.dl-logo {
+  border-radius: 22px;
+  border: 1.5px solid rgba(74, 222, 128, 0.55);
+  box-shadow: 0 0 36px rgba(34, 197, 94, 0.42);
+  object-fit: cover;
+}
+
+.p-logo-img {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(74, 222, 128, 0.55);
+  object-fit: cover;
+}
+
+.p-badge svg {
+  width: 18px;
+  height: 18px;
+}
+

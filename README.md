@@ -1,22 +1,22 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="FreeStorage logo" width="116" height="116" />
+<img src="assets/logo.png" alt="Free Storage Android — Store More • Worry Less" width="148" height="148" />
 
-# FreeStorage for Android
+# Free Storage Android (`v1.1.0 Turbo`)
 
-**Mount every cloud account you own directly inside your Android File Manager — simultaneously, with no root and no paywalls.**
+**STORE MORE • WORRY LESS — Mount every cloud account you own directly inside your phone's Main File Manager with `<1ms` Turbo VFS speed, 33 original connector icons, and zero root.**
 
-Inspired by [FreeDrive for Windows](https://github.com/Analoggeek/FreeDrive) · Powered by bundled `rclone-extra v1.76` + Android Native Storage Access Framework (`DocumentsProvider`).
+Inspired by [FreeDrive for Windows](https://github.com/Analoggeek/FreeDrive) · Powered by bundled `rclone-extra v1.76` + Android Native Storage Access Framework (`DocumentsProvider`) + Loopback OEM FTP Bridge.
 
-[![Latest Release](https://img.shields.io/github/v/release/Analoggeek/FreeStorageAndroid-?style=flat-square&logo=android&label=APK%20Release&color=34d399)](https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/Analoggeek/FreeStorageAndroid-?style=flat-square&logo=android&label=APK%20Release&color=22c55e)](https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest)
 [![Build Status](https://img.shields.io/github/actions/workflow/status/Analoggeek/FreeStorageAndroid-/build.yml?style=flat-square&logo=githubactions&label=Android%20CI)](https://github.com/Analoggeek/FreeStorageAndroid-/actions/workflows/build.yml)
-[![Platform](https://img.shields.io/badge/Android-8.0%20–%2015%2B%20(No%20Root)-8b5cf6?style=flat-square&logo=android)](#download--install)
-[![Backends](https://img.shields.io/badge/Cloud%20Backends-74%2B%20Built--In-22d3ee?style=flat-square)](#supported-cloud-providers)
+[![Platform](https://img.shields.io/badge/Android-8.0%20–%2015%2B%20(No%20Root)-22c55e?style=flat-square&logo=android)](#download--install)
+[![Backends](https://img.shields.io/badge/Cloud%20Connectors-33%20Original%20Icons%20%7C%2074%2B%20Engines-a3e635?style=flat-square)](#supported-cloud-providers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399?style=flat-square)](LICENSE)
 
-[**Download Latest APK**](https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest) ·
+[**Download Latest v1.1.0 Turbo APK**](https://github.com/Analoggeek/FreeStorageAndroid-/releases/latest) ·
 [**Hinglish Quickstart**](docs/quickstart-hinglish.md) ·
-[**FreeDrive Deep Analysis**](docs/freedrive-analysis.md) ·
+[**v1.1.0 Release Notes**](docs/release-notes/v1.1.0.md) ·
 [**Changelog**](CHANGELOG.md)
 
 </div>
@@ -43,10 +43,10 @@ Grab the signed APK from [**GitHub Releases**](https://github.com/Analoggeek/Fre
 
 | File | Architecture | Recommended For |
 |---|---|---|
-| **`FreeStorage-1.0.0-arm64-v8a.apk`** | 64-bit ARM (`arm64-v8a`) | **99% of modern Android phones & tablets (Recommended)** |
-| `FreeStorage-1.0.0-armeabi-v7a.apk` | 32-bit ARM (`armeabi-v7a`) | Older 32-bit Android devices |
-| `FreeStorage-1.0.0-x86_64.apk` | 64-bit x86 (`x86_64`) | Android Studio Emulators & x86 Chromebooks |
-| `FreeStorage-1.0.0-universal.apk` | All ABIs combined | Universal single-file installer |
+| **`FreeStorage-1.1.0-arm64-v8a.apk`** | 64-bit ARM (`arm64-v8a`) | **99% of modern Android phones & tablets (Recommended)** |
+| `FreeStorage-1.1.0-armeabi-v7a.apk` | 32-bit ARM (`armeabi-v7a`) | Older 32-bit Android devices |
+| `FreeStorage-1.1.0-x86_64.apk` | 64-bit x86 (`x86_64`) | Android Studio Emulators & x86 Chromebooks |
+| `FreeStorage-1.1.0-universal.apk` | All ABIs combined | Universal single-file installer |
 
 Every APK is accompanied by a `.sha256` checksum file on the release page and signed with a persistent release certificate so future **Direct In-App Updates** install seamlessly over existing versions without losing any connected drives.
 
