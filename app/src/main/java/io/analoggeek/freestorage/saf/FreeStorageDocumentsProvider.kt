@@ -102,8 +102,7 @@ class FreeStorageDocumentsProvider : DocumentsProvider() {
             if (drive.readOnly) summaryParts.add("Read-only")
 
             var flags = Root.FLAG_SUPPORTS_IS_CHILD or
-                Root.FLAG_SUPPORTS_SEARCH or
-                Root.FLAG_SUPPORTS_EJECT
+                Root.FLAG_SUPPORTS_SEARCH
             if (!drive.readOnly) {
                 flags = flags or Root.FLAG_SUPPORTS_CREATE
             }
@@ -114,8 +113,8 @@ class FreeStorageDocumentsProvider : DocumentsProvider() {
                 add(Root.COLUMN_TITLE, "${drive.name} (${drive.mountTag}:)")
                 add(Root.COLUMN_SUMMARY, summaryParts.joinToString(" · "))
                 add(Root.COLUMN_FLAGS, flags)
-                add(Root.COLUMN_ICON, R.mipmap.ic_launcher)
-                add(Root.COLUMN_MIME_TYPES, "*/*")
+                add(Root.COLUMN_ICON, R.drawable.app_logo)
+                add(Root.COLUMN_MIME_TYPES, null)
                 snap?.quota?.freeBytes?.takeIf { it >= 0L }?.let {
                     add(Root.COLUMN_AVAILABLE_BYTES, it)
                 }
@@ -709,7 +708,7 @@ class FreeStorageDocumentsProvider : DocumentsProvider() {
             add(Document.COLUMN_LAST_MODIFIED, entry.modTimeEpochMs)
             add(Document.COLUMN_FLAGS, flags)
             if (isRootDir) {
-                add(Document.COLUMN_ICON, R.mipmap.ic_launcher)
+                add(Document.COLUMN_ICON, R.drawable.app_logo)
             }
         }
     }
